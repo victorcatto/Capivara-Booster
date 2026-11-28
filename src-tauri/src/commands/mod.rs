@@ -285,7 +285,8 @@ pub async fn apply_cs2_profile(state: State<'_, AppState>) -> Result<Vec<crate::
  let mut restore = state.restore.lock().unwrap();
  crate::services::cs2::Cs2Service::apply_registry_tweaks(&mut registry, &mut restore, &install.exe_path)
  };
- let sys_part = crate::services::cs2::Cs2Service::apply_system_tweaks(&executor).await;
+ let mut registry2 = state.registry.lock().unwrap();
+ let sys_part = crate::services::cs2::Cs2Service::apply_system_tweaks(&executor, &mut registry2).await;
  let mut all = reg_part?;
  all.extend(sys_part?);
  log(&state, &format!("[CS2] Perfil aplicado: {} tweaks", all.iter().filter(|s| s.applied).count()));

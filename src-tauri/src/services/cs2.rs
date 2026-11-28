@@ -176,7 +176,7 @@ impl Cs2Service {
     }
 
     /// Parte async: energia, HPET, Nagle e timer 0.5ms (sem guard vivo).
-    pub async fn apply_system_tweaks(executor: &ProcessExecutor) -> Result<Vec<Cs2TweakStatus>, String> {
+    pub async fn apply_system_tweaks(executor: &ProcessExecutor, registry: &mut RegistryService) -> Result<Vec<Cs2TweakStatus>, String> {
         let mut status = Vec::new();
 
         let power = executor.execute_cmd("powercfg /setactive e9a42b02-d5df-448d-aa00-03f14749eb61").await;
@@ -208,12 +208,12 @@ Write-Output 'TIMER_OK'
         status.push(Cs2TweakStatus { id: "timer_05ms".into(), applied: timer.stdout.contains("TIMER_OK") });
 
         // Copilot/IA surfaces off (reduz shell e processes em segundo plano).
-        let copilot_ok = reg.set_dword(HKCU, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Copilot", "IsCopilotEnabled", 0).is_ok()
-            && reg.set_string(HKCU, r"SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot", "TurnOffWindowsCopilot", "1").is_ok();
+        let copilot_ok = registry.set_dword(HKCU, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Copilot", "IsCopilotEnabled", 0).is_ok()
+            && registry.set_string(HKCU, r"SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot", "TurnOffWindowsCopilot", "1").is_ok();
         status.push(Cs2TweakStatus { id: "copilot_off".into(), applied: copilot_ok });
 
         // Visual effects off para melhor frame-time (animções, sombras de janela).
-        let visual_ok = reg.set_dword(HKCU, r"Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects", "VisualFXSetting", 2).is_ok();
+        let visual_ok = registry.set_dword(HKCU, r"Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects", "VisualFXSetting", 2).is_ok();
         status.push(Cs2TweakStatus { id: "visual_effects_off".into(), applied: visual_ok });
 
         // Nagle/TCPNoDelay nas interfaces ativas (redundante com abaixo, mas garante todas).

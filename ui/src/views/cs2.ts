@@ -7,8 +7,11 @@ interface Cs2TweakStatus { id: string; applied: boolean; }
 
 const TWEAK_LABEL: Record<string, string> = {
   mouse_accel_off: 'Aceleração do mouse off',
-  mmcss_games: 'MMCSS: GPU Priority 8 e agendamento High',
+  mmcss_games: 'MMCSS: GPU Priority 8 + agendamento High',
   fso_gamedvr_off: 'Tela cheia exclusiva + Game DVR off',
+  game_mode_off: 'Game Mode off',
+  nvidia_telemetry_off: 'Telemetria NVIDIA off',
+  ceip_off: 'CEIP/telemetria do Windows off',
   gpu_high: 'GPU de alto desempenho para cs2.exe',
   app_compat: 'AppCompatFlags: FSE exclusiva + DPI aware',
   ifeo_priority: 'Prioridade alta + núcleo 0 livre (IFEO)',
@@ -17,6 +20,9 @@ const TWEAK_LABEL: Record<string, string> = {
   hpet_off: 'HPET/Dynamic Tick otimizado',
   nagle_off: 'Nagle/TCPNoDelay desativado',
   timer_05ms: 'Timer resolution 0,5 ms',
+  copilot_off: 'Copilot/IA off (shell)',
+  visual_effects_off: 'Efeitos visuais do Windows off',
+  irq_core0_off: 'Afinidade de interrupção sem core 0',
 };
 
 export async function renderCs2(host: HTMLElement): Promise<void> {

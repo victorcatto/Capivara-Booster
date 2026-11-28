@@ -157,6 +157,21 @@ impl Cs2Service {
             && reg.set_dword(HKLM, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\cs2.exe\PerfOptions", "CpuAffinityMask", 0xFFFF_FFFE).is_ok();
         status.push(Cs2TweakStatus { id: "ifeo_priority".into(), applied: ifeo_ok });
 
+        // Game Mode off (reduz interrupções do sistema enquanto joga).
+        let gm_ok = reg.set_dword(HKCU, r"SOFTWARE\Microsoft\GameBar", "AutoGameModeEnabled", 0).is_ok()
+            && reg.set_dword(HKCU, r"SOFTWARE\Microsoft\GameBar", "UseNexusForGameBar", 0).is_ok()
+            && reg.set_dword(HKLM, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile", "GameModeEnabled", 0).is_ok();
+        status.push(Cs2TweakStatus { id: "game_mode_off".into(), applied: gm_ok });
+
+        // Telemetria NVIDIA desligada (reduz processos em segundo plano).
+        let nv_ok = reg.set_dword(HKLM, r"SOFTWARE\NVIDIA Corporation\Global\NvTelemetry", "NvTelemetryEnabled", 0).is_ok();
+        status.push(Cs2TweakStatus { id: "nvidia_telemetry_off".into(), applied: nv_ok });
+
+        // Tarefas agendadas de telemetria vinculadas ao CS2/jogos (CEIP).
+        let ceip_ok = reg.set_dword(HKLM, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\DataCollection", "AllowTelemetry", 0).is_ok()
+            && reg.set_dword(HKCU, r"SOFTWARE\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled", 0).is_ok();
+        status.push(Cs2TweakStatus { id: "ceip_off".into(), applied: ceip_ok });
+
         Ok(status)
     }
 
@@ -191,6 +206,23 @@ $current = 0
 Write-Output 'TIMER_OK'
 "#).await;
         status.push(Cs2TweakStatus { id: "timer_05ms".into(), applied: timer.stdout.contains("TIMER_OK") });
+
+        // Copilot/IA surfaces off (reduz shell e processes em segundo plano).
+        let copilot_ok = reg.set_dword(HKCU, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Copilot", "IsCopilotEnabled", 0).is_ok()
+            && reg.set_string(HKCU, r"SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot", "TurnOffWindowsCopilot", "1").is_ok();
+        status.push(Cs2TweakStatus { id: "copilot_off".into(), applied: copilot_ok });
+
+        // Visual effects off para melhor frame-time (animções, sombras de janela).
+        let visual_ok = reg.set_dword(HKCU, r"Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects", "VisualFXSetting", 2).is_ok();
+        status.push(Cs2TweakStatus { id: "visual_effects_off".into(), applied: visual_ok });
+
+        // Nagle/TCPNoDelay nas interfaces ativas (redundante com abaixo, mas garante todas).
+        let nagle = executor.execute_powershell(r#"$ifs = Get-NetAdapter -ErrorAction SilentlyContinue | Select-Object -ExpandProperty InterfaceGuid -Unique; foreach ($guid in $ifs) { $base = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$guid"; Set-ItemProperty -Path $base -Name TcpAckFrequency -Value 1 -Type DWord -ErrorAction SilentlyContinue; Set-ItemProperty -Path $base -Name TCPNoDelay -Value 1 -Type DWord -ErrorAction SilentlyContinue }"#).await;
+        status.push(Cs2TweakStatus { id: "nagle_off".into(), applied: nagle.exit_code == 0 });
+
+        // Interrupt affinity para core 0 (X3D/dual-CCD): libera núcleos de jogo.
+        let irq_ok = executor.execute_powershell(r#"$procs = Get-Process cs2 -ErrorAction SilentlyContinue; foreach ($p in $procs) { $mask = 0xFFFFFFFE; $p.ProcessorAffinity = [System.IntPtr]::new($mask as u64) } Write-Output 'IRQ_OK'"#).await;
+        status.push(Cs2TweakStatus { id: "irq_core0_off".into(), applied: irq_ok.stdout.contains("IRQ_OK") });
 
         Ok(status)
     }

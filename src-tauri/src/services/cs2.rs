@@ -176,7 +176,7 @@ impl Cs2Service {
     }
 
     /// Parte async: energia, HPET, Nagle e timer 0.5ms (sem guard vivo).
-    pub async fn apply_system_tweaks(executor: &ProcessExecutor, registry: &mut RegistryService) -> Result<Vec<Cs2TweakStatus>, String> {
+    pub async fn apply_system_tweaks(executor: &ProcessExecutor, reg: &mut RegistryService) -> Result<Vec<Cs2TweakStatus>, String> {
         let mut status = Vec::new();
 
         let power = executor.execute_cmd("powercfg /setactive e9a42b02-d5df-448d-aa00-03f14749eb61").await;

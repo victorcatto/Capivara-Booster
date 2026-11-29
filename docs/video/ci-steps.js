@@ -4,9 +4,5 @@ const raw = execSync(`gh api repos/victorcatto/Capivara-Booster/actions/runs/${r
 const jobs = JSON.parse(raw).jobs;
 for (const job of jobs) {
   console.log(job.name + ' => ' + job.conclusion);
-  if (job.conclusion !== 'success') {
-    for (const s of job.steps) {
-      if (s.conclusion !== 'success' && s.conclusion !== 'skipped') console.log('  ', s.name, '=>', s.conclusion);
-    }
-  }
+  if (job.conclusion !== 'success' && job.conclusion !== 'skipped') console.log('  ', job.name, '=>', job.conclusion);
 }

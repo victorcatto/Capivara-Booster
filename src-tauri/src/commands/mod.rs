@@ -280,15 +280,15 @@ pub async fn apply_cs2_profile(state: State<'_, AppState>) -> Result<Vec<crate::
  let install = crate::services::cs2::Cs2Service::new().detect();
  if !install.found { return Err("Counter-Strike 2 não encontrado na Steam".into()); }
 // Registro com guards curtos; sistema/energia async sem guard.
- let reg_part = {
+ let (reg_part, sys_part) = {
  let mut registry = state.registry.lock().unwrap();
  let mut restore = state.restore.lock().unwrap();
- crate::services::cs2::Cs2Service::apply_registry_tweaks(&mut registry, &mut restore, &install.exe_path)
- };
+ let reg = crate::services::cs2::Cs2Service::apply_registry_tweaks(&mut registry, &mut restore, &install.exe_path);
  // drop(registry) implícito ao sair do bloco: o MutexGuard não cruza o .await.
- let sys_part = {
- let mut r = state.registry.lock().unwrap();
- crate::services::cs2::Cs2Service::apply_system_tweaks(&executor, &mut r).await
+ // Aplicar o sistema (tweaks de energia/timer) mantendo o lock curto.
+ let mut registry2 = state.registry.lock().unwrap();
+ let sys = crate::services::cs2::Cs2Service::apply_system_tweaks(&executor, &mut registry2).await;
+ (reg, sys)
  };
  let mut all = reg_part?;
  all.extend(sys_part?);

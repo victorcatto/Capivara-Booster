@@ -149,6 +149,22 @@ function applyLang(next) {
 document.getElementById("lang-pt").addEventListener("click", () => applyLang("pt-BR"));
 document.getElementById("lang-en").addEventListener("click", () => applyLang("en-US"));
 
+/* Menu mobile animado */
+const navToggle = document.getElementById("nav-toggle");
+const navLinks = document.getElementById("nav-links");
+if (navToggle && navLinks) {
+  navToggle.addEventListener("click", () => {
+    const open = navLinks.classList.toggle("open");
+    navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  navLinks.querySelectorAll("a").forEach((a) =>
+    a.addEventListener("click", () => {
+      navLinks.classList.remove("open");
+      navToggle.setAttribute("aria-expanded", "false");
+    })
+  );
+}
+
 /* Barra de progresso de rolagem com rAF */
 const progress = document.getElementById("scroll-progress");
 let progressQueued = false;

@@ -1,6 +1,6 @@
 [package]
 name = "capivara-booster"
-version = "2.5.0"
+version = "3.0.0"
 description = "Capivara Booster - Windows 10/11 Debloater, Junk Cleaner, System Latency & Esports Game Optimizer"
 authors = ["Capivara Systems Engineering"]
 license = "MIT"

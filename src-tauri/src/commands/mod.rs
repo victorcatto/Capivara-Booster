@@ -279,6 +279,7 @@ pub async fn apply_cs2_profile(state: State<'_, AppState>) -> Result<Vec<crate::
  let executor = ProcessExecutor;
  let install = crate::services::cs2::Cs2Service::new().detect();
  if !install.found { return Err("Counter-Strike 2 não encontrado na Steam".into()); }
+ let _ = crate::services::snapshot::SnapshotService::new().capture_if_absent(&executor, "Snapshot pré-otimização CS2 v3.0.0").await;
 // Registro com guards curtos; sistema/energia async sem guard.
 // Guard de registro droppado antes do await: nada não-Send cruza o await.
 let reg_part = {
@@ -298,6 +299,7 @@ pub async fn apply_cs2_configs(state: State<'_, AppState>, refreshRate: u32) -> 
  require_auth(&state)?;
  let install = crate::services::cs2::Cs2Service::new().detect();
  if !install.found { return Err("Counter-Strike 2 não encontrado na Steam".into()); }
+ let _ = crate::services::snapshot::SnapshotService::new().capture_if_absent(&ProcessExecutor, "Snapshot pré-otimização CS2 v3.0.0").await;
  let mut results = Vec::new();
  {
  let mut restore = state.restore.lock().unwrap();
@@ -704,4 +706,56 @@ pub fn set_language(state: State<AppState>, lang: String) -> I18nPayload {
  let mut i18n = state.i18n.lock().unwrap();
  i18n.set_language(&lang);
  I18nPayload { language: i18n.current_language.clone(), strings: i18n.strings.clone() }
+}
+
+#[tauri::command]
+pub async fn detect_lol_v3(state: State<'_, AppState>) -> Result<crate::services::lol::LolInstallInfo, String> {
+    require_auth(&state)?;
+    let executor = ProcessExecutor;
+    Ok(crate::services::lol::LolService::new().detect(&executor).await)
+}
+
+#[tauri::command]
+pub async fn apply_lol_profile(
+    state: State<'_, AppState>,
+    low_spec_client: bool,
+    prefer_dx11: bool,
+) -> Result<crate::services::lol::LolOptimizeResult, String> {
+    require_auth(&state)?;
+    let executor = ProcessExecutor;
+    let _ = crate::services::snapshot::SnapshotService::new()
+        .capture_if_absent(&executor, "Snapshot pré-otimização LoL v3.0.0")
+        .await;
+    let info = crate::services::lol::LolService::new().detect(&executor).await;
+    let mut result = {
+        let mut reg = state.registry.lock().unwrap();
+        let mut restore = state.restore.lock().unwrap();
+        crate::services::lol::LolService::apply_sync_tweaks(&mut reg, &mut restore, &info, low_spec_client, prefer_dx11)?
+    };
+    crate::services::lol::LolService::apply_defender_exclusions(&executor, &info.install_root).await;
+    result.tweaks_applied.push("Exclusões Windows Defender aplicadas (Vanguard vgc/vgk preservado)".into());
+    log(&state, &format!("[LoL v3] Perfil aplicado ({} tweaks, Vanguard seguro)", result.tweaks_applied.len()));
+    Ok(result)
+}
+
+#[tauri::command]
+pub async fn restore_v3_defaults(state: State<'_, AppState>) -> Result<crate::services::snapshot::RestoreV3Outcome, String> {
+    require_auth(&state)?;
+    let executor = ProcessExecutor;
+    let (registry_reverted, files_restored, legacy_v2_cleaned) = {
+        let mut reg = state.registry.lock().unwrap();
+        let mut restore = state.restore.lock().unwrap();
+        crate::services::snapshot::SnapshotService::restore_sync_part(&mut reg, &mut restore)?
+    };
+    let power_plan_restored = crate::services::snapshot::SnapshotService::new()
+        .restore_async_part(&executor)
+        .await;
+    let outcome = crate::services::snapshot::RestoreV3Outcome {
+        registry_reverted,
+        files_restored,
+        power_plan_restored,
+        legacy_v2_cleaned,
+    };
+    log(&state, &format!("[Restore v3.0.0] {} chaves revertidas, {} arquivos restaurados, {} legados v2 limpos", outcome.registry_reverted, outcome.files_restored, outcome.legacy_v2_cleaned));
+    Ok(outcome)
 }

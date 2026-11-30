@@ -71,21 +71,66 @@ impl GameOptimizerService {
     }
 
     fn detect_lol(&self) -> GameDetectionResult {
-        let riot_json = PathBuf::from(std::env::var("ProgramData").unwrap_or_else(|_| r"C:\ProgramData".into())).join("Riot Games/RiotClientInstalls.json");
-        if let Ok(text) = std::fs::read_to_string(riot_json) {
-            if let Ok(value) = serde_json::from_str::<Value>(&text) {
-                // Riot JSON uses nested structure: league_of_legends.live (nested object)
-                if let Some(league) = value.get("league_of_legends").and_then(|v| v.get("live")) {
-                    if let Some(live_str) = league.as_str() {
-                        let exe = PathBuf::from(live_str).join("League of Legends.exe");
-                        if exe.exists() { return detected("lol", &exe); }
-                    }
+        use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
+        use winreg::RegKey;
+
+        let pd = PathBuf::from(std::env::var("ProgramData").unwrap_or_else(|_| r"C:\ProgramData".into()));
+        let check_root = |root: &Path| -> Option<GameDetectionResult> {
+            let norm = if root.file_name().and_then(|n| n.to_str()).map(|s| s.eq_ignore_ascii_case("Game")).unwrap_or(false) {
+                root.parent().unwrap_or(root)
+            } else {
+                root
+            };
+            let exe = norm.join("Game").join("League of Legends.exe");
+            if exe.exists() {
+                Some(GameDetectionResult {
+                    game_id: "lol".into(),
+                    found: true,
+                    executable_path: exe.display().to_string(),
+                    install_directory: norm.display().to_string(),
+                })
+            } else {
+                None
+            }
+        };
+
+        // 1. Metadados YAML/JSON da Riot
+        let yaml_path = pd.join(r"Riot Games\Metadata\league_of_legends.live\league_of_legends.live.product_settings.yaml");
+        if let Ok(yaml) = std::fs::read_to_string(&yaml_path) {
+            if let Some(root) = crate::services::lol::parse_riot_yaml_install_path(&yaml) {
+                if let Some(res) = check_root(&root) { return res; }
+            }
+        }
+
+        // 2. Registro de desinstalação (HKCU / HKLM / WOW6432Node)
+        for (hive, subkey) in [
+            (HKEY_CURRENT_USER, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Riot Game league_of_legends.live"),
+            (HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Riot Game league_of_legends.live"),
+            (HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Riot Game league_of_legends.live"),
+        ] {
+            if let Ok(key) = RegKey::predef(hive).open_subkey(subkey) {
+                if let Ok(loc) = key.get_value::<String, _>("InstallLocation") {
+                    if let Some(res) = check_root(Path::new(loc.trim_matches('"'))) { return res; }
                 }
             }
         }
-        for drive in ['C', 'D', 'E', 'F', 'G'] {
-            let exe = PathBuf::from(format!(r"{drive}:\Riot Games\League of Legends\League of Legends.exe"));
-            if exe.exists() { return detected("lol", &exe); }
+
+        // 3. RiotClientInstalls.json + varredura em discos
+        if let Ok(text) = std::fs::read_to_string(pd.join(r"Riot Games\RiotClientInstalls.json")) {
+            if let Ok(val) = serde_json::from_str::<Value>(&text) {
+                if let Some(live_str) = val.get("league_of_legends").and_then(|v| v.get("live")).and_then(Value::as_str) {
+                    if let Some(res) = check_root(Path::new(live_str)) { return res; }
+                }
+            }
+        }
+        for drive in b'C'..=b'Z' {
+            let d = drive as char;
+            for dir in [
+                format!(r"{d}:\Riot Games\League of Legends"),
+                format!(r"{d}:\Games\Riot Games\League of Legends"),
+            ] {
+                if let Some(res) = check_root(Path::new(&dir)) { return res; }
+            }
         }
         missing("lol")
     }
@@ -178,9 +223,16 @@ Write-Output "TIMER=$current"
     }
 
     pub fn prepare_lol(reg: &mut RegistryService, restore: &mut RestoreService, exe_path: &str) -> Result<String, String> {
-        Self::apply_priority_affinity(reg, "League of Legends.exe", 3, false)?;
+        let game_ifeo = r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options\League of Legends.exe\PerfOptions";
+        reg.set_dword(HKLM, game_ifeo, "CpuPriorityClass", 3)?;
+        reg.set_dword(HKLM, game_ifeo, "IoPriority", 3)?;
         if Path::new(exe_path).exists() { Self::apply_app_compat(reg, exe_path)?; }
-        let root = Path::new(exe_path).parent().ok_or("caminho de instalação do LoL inválido")?;
+        let exe_parent = Path::new(exe_path).parent().ok_or("caminho de instalação do LoL inválido")?;
+        let root = if exe_parent.file_name().and_then(|n| n.to_str()).map(|s| s.eq_ignore_ascii_case("Game")).unwrap_or(false) {
+            exe_parent.parent().unwrap_or(exe_parent)
+        } else {
+            exe_parent
+        };
         let config = root.join("Config");
         std::fs::create_dir_all(&config).map_err(|e| e.to_string())?;
         let game_cfg = config.join("game.cfg");
@@ -192,7 +244,7 @@ Write-Output "TIMER=$current"
             patch_persisted_settings(&persisted)?;
         }
         let logs = root.join("Logs");
-        if logs.exists() { std::fs::remove_dir_all(logs).map_err(|e| e.to_string())?; }
+        if logs.exists() { let _ = std::fs::remove_dir_all(logs); }
         Ok(format!("Add-MpPreference -ExclusionPath '{}' -ErrorAction SilentlyContinue; foreach ($p in @('League of Legends.exe','LeagueClient.exe','LeagueClientUx.exe')) {{ Add-MpPreference -ExclusionProcess $p -ErrorAction SilentlyContinue }}", ps_quote(&root.display().to_string())))
     }
 

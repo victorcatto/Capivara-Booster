@@ -14,6 +14,7 @@ export async function renderBackup(host: HTMLElement): Promise<void> {
       <div class="actions">
         <button class="btn btn-primary" id="btn-restore-point">${t('Restore_Create_Point', 'Criar Ponto de Restauração')}</button>
         <button class="btn btn-danger" id="btn-revert">${t('Backup_RevertRegistry', 'Reverter Tweaks de Registro')}</button>
+        <button class="btn btn-secondary" id="btn-restore-v3">${t('Backup_RestoreV3', 'Restaurar Padrão (v3.0.0)')}</button>
       </div>
     </div>
 
@@ -62,5 +63,15 @@ export async function renderBackup(host: HTMLElement): Promise<void> {
       const n = await invoke<number>('revert_registry');
       addLog(`↩️ ${n} ${t('Registry_Reverted', 'valores de registro restaurados')}`);
     } catch (err) { addLog('❌ ' + String(err)); }
+  });
+
+  el<HTMLButtonElement>('#btn-restore-v3')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    btn.disabled = true;
+    try {
+      const res = await invoke<{ registry_reverted: number; files_restored: number; power_plan_restored: string | null; legacy_v2_cleaned: number }>('restore_v3_defaults');
+      addLog(`✅ v3.0.0 Restore: ${res.registry_reverted} reg, ${res.files_restored} cfg/ini, ${res.legacy_v2_cleaned} legados v2 limpos`);
+    } catch (err) { addLog('❌ ' + String(err)); }
+    finally { btn.disabled = false; }
   });
 }

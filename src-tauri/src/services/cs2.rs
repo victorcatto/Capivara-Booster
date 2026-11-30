@@ -184,21 +184,32 @@ impl Cs2Service {
         Ok(status)
     }
 
-    /// Parte async: energia, HPET, Nagle e timer 0.5ms (sem guard vivo).
+    /// Parte async: energia (AC/Desktop CPMINCORES=100, PROCTHROTTLEMIN=100), HPET, Nagle e timer 0.5ms.
     pub async fn apply_system_tweaks(executor: &ProcessExecutor) -> Result<Vec<Cs2TweakStatus>, String> {
         let mut status = Vec::new();
 
-        let power = executor.execute_cmd("powercfg /setactive e9a42b02-d5df-448d-aa00-03f14749eb61").await;
-        if power.exit_code != 0 {
-            let _ = executor.execute_cmd("powercfg -duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61").await;
-        }
-        status.push(Cs2TweakStatus { id: "power_ultimate".into(), applied: true });
+        // Plano Ultimate Performance com CPMINCORES=100 e PROCTHROTTLEMIN=100 apenas em AC/Desktop
+        let power_script = r#"
+$guid = 'e9a42b02-d5df-448d-aa00-03f14749eb61'
+powercfg /setactive $guid 2>$null
+if ($LASTEXITCODE -ne 0) { powercfg -duplicatescheme $guid | Out-Null; powercfg /setactive $guid | Out-Null }
+$bat = Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue
+if (-not $bat -or $bat.BatteryStatus -eq 2) {
+  powercfg /setacvalueindex SCHEME_CURRENT SUB_PROCESSOR CPMINCORES 100
+  powercfg /setacvalueindex SCHEME_CURRENT SUB_PROCESSOR PROCTHROTTLEMIN 100
+  powercfg /setactive SCHEME_CURRENT
+}
+Write-Output 'PWR_OK'
+"#;
+        let power = executor.execute_powershell(power_script).await;
+        status.push(Cs2TweakStatus { id: "power_ultimate".into(), applied: power.stdout.contains("PWR_OK") });
 
         let usb = executor.execute_powershell("powercfg /setacvalueindex SCHEME_CURRENT SUB_USB USBSELECTIVESUSPEND 0; powercfg /setdcvalueindex SCHEME_CURRENT SUB_USB USBSELECTIVESUSPEND 0; powercfg /setactive SCHEME_CURRENT").await;
         status.push(Cs2TweakStatus { id: "usb_suspend_off".into(), applied: usb.exit_code == 0 });
 
-        // HPET off (idempotente: deletevalue falha quando a chave não existe).
+        // HPET off + useplatformtick yes + disabledynamictick yes (compatível com VAC / FACEIT / GC).
         let _ = executor.execute_cmd("bcdedit /deletevalue useplatformclock").await;
+        let _ = executor.execute_cmd("bcdedit /set useplatformtick yes").await;
         let hpet = executor.execute_cmd("bcdedit /set disabledynamictick yes").await;
         status.push(Cs2TweakStatus { id: "hpet_off".into(), applied: hpet.exit_code == 0 });
 
@@ -206,15 +217,9 @@ impl Cs2Service {
         let nagle = executor.execute_powershell(r#"$ifs = Get-NetAdapter -ErrorAction SilentlyContinue | Select-Object -ExpandProperty InterfaceGuid -Unique; foreach ($guid in $ifs) { $base = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$guid"; Set-ItemProperty -Path $base -Name TcpAckFrequency -Value 1 -Type DWord -ErrorAction SilentlyContinue; Set-ItemProperty -Path $base -Name TCPNoDelay -Value 1 -Type DWord -ErrorAction SilentlyContinue }"#).await;
         status.push(Cs2TweakStatus { id: "nagle_off".into(), applied: nagle.exit_code == 0 });
 
-        // Timer 0.5ms.
-        let timer = executor.execute_powershell(r#"
-$sig = '[DllImport("ntdll.dll")] public static extern bool NtSetTimerResolution(uint DesiredResolution, bool SetResolution, out uint CurrentResolution);'
-$type = Add-Type -MemberDefinition $sig -Name 'Win32TimeCs2' -Namespace 'Kernel' -PassThru
-$current = 0
-[void]$type::NtSetTimerResolution(5000, $true, [ref]$current)
-Write-Output 'TIMER_OK'
-"#).await;
-        status.push(Cs2TweakStatus { id: "timer_05ms".into(), applied: timer.stdout.contains("TIMER_OK") });
+        // Dynamic Timer Resolution nativa via FFI ntdll!NtSetTimerResolution (0.5ms) sem PowerShell Add-Type.
+        let timer_ok = set_native_timer_resolution(5000, true).is_ok();
+        status.push(Cs2TweakStatus { id: "timer_05ms".into(), applied: timer_ok });
 
         // Interrupt affinity para core 0 (X3D/dual-CCD): libera núcleos de jogo.
         let irq_ok = executor.execute_powershell(r#"$procs = Get-Process cs2 -ErrorAction SilentlyContinue; foreach ($p in $procs) { $mask = 0xFFFFFFFE; $p.ProcessorAffinity = [System.IntPtr]::new($mask as u64) } Write-Output 'IRQ_OK'"#).await;
@@ -379,5 +384,21 @@ fn measure_tree(dir: &Path, bytes: &mut u64, count: &mut u32) {
         } else if path.is_dir() {
             measure_tree(&path, bytes, count);
         }
+    }
+}
+
+/// FFI nativa para ntdll!NtSetTimerResolution (zero overhead de PowerShell/Add-Type).
+/// desired_100ns = 5000 (0.5ms) ou 10000 (1.0ms).
+pub fn set_native_timer_resolution(desired_100ns: u32, enable: bool) -> Result<u32, String> {
+    #[link(name = "ntdll")]
+    extern "system" {
+        fn NtSetTimerResolution(desired_resolution: u32, set_resolution: u8, current_resolution: *mut u32) -> i32;
+    }
+    let mut current: u32 = 0;
+    let status = unsafe { NtSetTimerResolution(desired_100ns, if enable { 1 } else { 0 }, &mut current) };
+    if status == 0 {
+        Ok(current)
+    } else {
+        Err(format!("NtSetTimerResolution falhou (NTSTATUS=0x{status:08X})"))
     }
 }

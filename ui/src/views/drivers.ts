@@ -62,14 +62,21 @@ export async function renderDrivers(host: HTMLElement): Promise<void> {
   const hwDetails = el<HTMLDivElement>('#hardware-details');
   if (hwCard && hwDetails) {
     try {
-      const hw = await invoke<{ motherboard_vendor: string; motherboard_product: string; bios_version: string; cpu_name: string; gpu_names: string[]; ram_gb: number; os_name: string }>('get_hardware_profile');
+      const hw = await invoke<{
+        motherboard_vendor: string; motherboard_product: string; bios_version: string;
+        cpu_name: string; cpu_physical_cores?: number; cpu_logical_cores?: number; cpu_is_hybrid?: boolean;
+        gpu_names: string[]; gpu_architecture?: string; gpu_vram_mb?: number;
+        ram_gb: number; storage_type?: string; os_name: string;
+      }>('get_hardware_profile');
       hwCard.style.display = '';
+      const cpuDetail = hw.cpu_physical_cores ? `${hw.cpu_name} (${hw.cpu_physical_cores}C/${hw.cpu_logical_cores}T${hw.cpu_is_hybrid ? ' Hybrid' : ''})` : hw.cpu_name;
+      const gpuDetail = hw.gpu_architecture ? `${hw.gpu_names.join(', ')} [${hw.gpu_architecture}${hw.gpu_vram_mb ? ` • ${Math.round(hw.gpu_vram_mb / 1024)} GB VRAM` : ''}]` : (hw.gpu_names.join(', ') || 'N/A');
       hwDetails.innerHTML = `
         <div class="hw-item"><span>${t('Drivers_Hw_Board', 'Placa-mãe')}</span><strong>${hw.motherboard_vendor} ${hw.motherboard_product}</strong></div>
         <div class="hw-item"><span>${t('Drivers_Hw_Bios', 'BIOS')}</span><strong>${hw.bios_version || 'N/A'}</strong></div>
-        <div class="hw-item"><span>${t('Drivers_Hw_Cpu', 'CPU')}</span><strong>${hw.cpu_name}</strong></div>
-        <div class="hw-item"><span>${t('Drivers_Hw_Gpu', 'GPU')}</span><strong>${hw.gpu_names.join(', ') || 'N/A'}</strong></div>
-        <div class="hw-item"><span>${t('Drivers_Hw_Ram', 'RAM')}</span><strong>${hw.ram_gb} GB</strong></div>
+        <div class="hw-item"><span>${t('Drivers_Hw_Cpu', 'CPU')}</span><strong>${cpuDetail}</strong></div>
+        <div class="hw-item"><span>${t('Drivers_Hw_Gpu', 'GPU')}</span><strong>${gpuDetail}</strong></div>
+        <div class="hw-item"><span>${t('Drivers_Hw_Ram', 'RAM / Disco')}</span><strong>${hw.ram_gb} GB • ${hw.storage_type || 'SSD'}</strong></div>
         <div class="hw-item"><span>${t('Drivers_Hw_Os', 'Sistema')}</span><strong>${hw.os_name}</strong></div>`;
     } catch { /* perfil de hardware indisponível: mantém o card oculto */ }
   }

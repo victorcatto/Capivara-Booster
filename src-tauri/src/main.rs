@@ -78,7 +78,10 @@ fn main() {
             commands::check_updates,
             commands::apply_update,
             commands::get_i18n,
-            commands::set_language
+            commands::set_language,
+            commands::detect_lol_v3,
+            commands::apply_lol_profile,
+            commands::restore_v3_defaults
         ])
         .run(tauri::generate_context!())
         .expect("erro ao executar o aplicativo Tauri");

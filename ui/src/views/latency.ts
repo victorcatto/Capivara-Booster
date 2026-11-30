@@ -1,4 +1,4 @@
-import invoke from '../tauri';
+import { invoke } from '../tauri';
 import { t } from '../i18n';
 import { addLog, logCompletion, el } from '../shell';
 

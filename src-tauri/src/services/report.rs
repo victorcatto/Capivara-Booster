@@ -78,7 +78,7 @@ Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" | ForEach-Object { "DISK
 
         let hw = crate::services::hardware::HardwareService::new().profile(executor).await.unwrap_or(crate::services::hardware::HardwareProfile {
             motherboard_vendor: "N/A".into(), motherboard_product: "N/A".into(), bios_vendor: "N/A".into(),
-            bios_version: "N/A".into(), cpu_name: "N/A".into(), gpu_names: vec![], ram_gb: 0, os_name: "N/A".into(), os_build: "N/A".into(),
+            bios_version: "N/A".into(), cpu_name: "N/A".into(), cpu_physical_cores: 0, cpu_logical_cores: 0, cpu_has_smt: false, cpu_is_hybrid: false, gpu_names: vec![], gpu_vendor: "N/A".into(), gpu_architecture: "N/A".into(), gpu_vram_mb: 0, ram_gb: 0, storage_type: "N/A".into(), os_name: "N/A".into(), os_build: "N/A".into(),
         });
         sections.push(ReportSection {
             title: "PLATAFORMA".into(),

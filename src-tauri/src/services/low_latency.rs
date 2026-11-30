@@ -21,24 +21,24 @@ impl LowLatencyService {
     pub fn tweaks(lang_pt: bool) -> Vec<LatencyTweak> {
         let items: &[(&str, [&str; 3], [&str; 3], bool)] = &[
             ("dynamic_tick",
-                ["Dynamic Tick", "Desativa o tick dinâmico do kernel para timers consistentes", "bcdedit /set disabledynamictick yes: o kernel não pula ticks ociosos, reduzindo jitter de frame."],
-                ["Dynamic Tick", "Disable kernel dynamic tick for consistent timers", "bcdedit /set disabledynamictick yes: kernel stops skipping idle ticks, reducing frame jitter."],
+                ["Dynamic Tick", "Ajuste de boot opcional. O efeito varia por hardware; não recomendado no perfil de 1 clique.", "Use apenas para teste A/B, crie ponto de restauração e reinicie para validar."],
+                ["Dynamic Tick", "Optional boot setting. Impact varies by hardware; not recommended for one-click.", "Use only for A/B testing, create a restore point, and reboot to validate."],
                 true),
             ("synthetic_timer",
-                ["Synthetic Timers", "Ativa useplatformtick para timers sintéticos estáveis", "bcdedit /set useplatformtick yes: mantém plataforma de tick previsível."],
-                ["Synthetic Timers", "Enable useplatformtick for stable synthetic timers", "bcdedit /set useplatformtick yes: keeps a predictable tick platform."],
+                ["Synthetic Timers", "Ajuste de boot opcional que pode mudar o comportamento do timer; mantenha no padrão salvo se estiver testando.", "Não força useplatformtick no perfil seguro. Alteração depende de reinício."],
+                ["Synthetic Timers", "Optional boot setting that may change timer behavior; leave default unless testing.", "The safe profile does not force useplatformtick. Changes require reboot."],
                 true),
             ("priority_separation",
-                ["Win32PrioritySeparation", "Boost de foreground: curto, variável, alta prioridade", "0x26: janelas em primeiro plano ganham mais fatias de CPU."],
-                ["Win32PrioritySeparation", "Foreground boost: short, variable, high boost", "0x26: foreground windows get more CPU slices."],
+                ["Win32PrioritySeparation", "Ajuste avançado de escalonamento; o benefício varia conforme CPU e carga.", "Salva o valor original para reversão; requer medição A/B."],
+                ["Win32PrioritySeparation", "Advanced scheduler setting; benefit varies with CPU and workload.", "Original value is backed up for rollback; verify with A/B testing."],
                 false),
             ("usb_suspend",
                 ["USB Selective Suspend", "Desativa suspensão seletiva de portas USB", "Impede que o Windows desligue hubs USB ociosos, evitando quedas de polling do mouse."],
                 ["USB Selective Suspend", "Disable selective suspend on USB hubs", "Stops Windows from powering down idle USB hubs, preventing mouse polling drops."],
                 false),
             ("queue_sizes",
-                ["Data Queue Sizes", "Filas de mouse e teclado reduzidas para 32", "MouseDataQueueSize/KeyboardDataQueueSize de 100 para 32: menos buffering entre dispositivo e jogo."],
-                ["Data Queue Sizes", "Mouse and keyboard queues reduced to 32", "MouseDataQueueSize/KeyboardDataQueueSize from 100 to 32: less buffering between device and game."],
+                ["Data Queue Sizes", "Ajuste avançado de fila de entrada. Valores menores podem perder eventos em dispositivos de alta taxa.", "Só altere após teste com seu mouse/teclado; o valor original pode ser restaurado."],
+                ["Data Queue Sizes", "Advanced input queue setting. Smaller values may drop events on high-polling devices.", "Change only after testing your devices; the original value is restorable."],
                 false),
             ("mouse_accel",
                 ["Mouse Acceleration", "Desativa Enhance Pointer Precision", "Movimento 1:1 entre o mouse físico e o in-game."],
@@ -71,7 +71,8 @@ impl LowLatencyService {
         }).collect()
     }
 
-    /// Parte síncrona: tweaks de registro. Guard solto antes de qualquer await.
+    /// Apply only registry-backed tweaks. Boot and network adapter changes have
+    /// separate opt-in commands so one-click never touches them accidentally.
     pub fn apply_registry_tweak(reg: &mut RegistryService, tweak_id: &str) -> Result<bool, String> {
         match tweak_id {
             "priority_separation" => reg.set_dword(HKLM, r"SYSTEM\CurrentControlSet\Control\PriorityControl", "Win32PrioritySeparation", 0x26).map(|_| true),
@@ -93,13 +94,13 @@ impl LowLatencyService {
         }
     }
 
-    /// Parte async: bcdedit e PowerShell (Nagle). Chamada sem guard vivo.
+    /// Apply boot/network tweaks only when explicitly requested from the network page.
     pub async fn apply_bcd_tweak(executor: &ProcessExecutor, tweak_id: &str) -> Result<bool, String> {
         match tweak_id {
             "dynamic_tick" => { executor.execute_cmd("bcdedit /set disabledynamictick yes").await; Ok(true) }
             "synthetic_timer" => { executor.execute_cmd("bcdedit /set useplatformtick yes").await; Ok(true) }
             "nagle" => {
-                let script = r#"$ifs = Get-NetAdapter -ErrorAction SilentlyContinue | Select-Object -ExpandProperty InterfaceGuid -Unique; foreach ($guid in $ifs) { $base = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$guid"; Set-ItemProperty -Path $base -Name TcpAckFrequency -Value 1 -Type DWord -ErrorAction SilentlyContinue; Set-ItemProperty -Path $base -Name TCPNoDelay -Value 1 -Type DWord -ErrorAction SilentlyContinue }"#;
+                let script = r#"$ifs = Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' } | Select-Object -ExpandProperty InterfaceGuid -Unique; foreach ($guid in $ifs) { $base = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$guid"; Set-ItemProperty -Path $base -Name TcpAckFrequency -Value 1 -Type DWord -ErrorAction SilentlyContinue; Set-ItemProperty -Path $base -Name TCPNoDelay -Value 1 -Type DWord -ErrorAction SilentlyContinue }"#;
                 let result = executor.execute_powershell(script).await;
                 Ok(result.exit_code == 0)
             }
@@ -107,7 +108,7 @@ impl LowLatencyService {
         }
     }
 
-    /// Parte síncrona do revert: registro.
+    /// Revert only registry-backed tweaks. Boot/network revert is separate.
     pub fn revert_registry_tweak(reg: &mut RegistryService, tweak_id: &str) -> Result<bool, String> {
         match tweak_id {
             "priority_separation" => reg.set_dword(HKLM, r"SYSTEM\CurrentControlSet\Control\PriorityControl", "Win32PrioritySeparation", 2).map(|_| true),
@@ -129,13 +130,13 @@ impl LowLatencyService {
         }
     }
 
-    /// Parte async do revert: bcdedit e Nagle.
+    /// Revert boot/network tweaks only when explicitly requested.
     pub async fn revert_bcd_tweak(executor: &ProcessExecutor, tweak_id: &str) -> Result<bool, String> {
         match tweak_id {
             "dynamic_tick" => { executor.execute_cmd("bcdedit /deletevalue disabledynamictick").await; Ok(true) }
             "synthetic_timer" => { executor.execute_cmd("bcdedit /deletevalue useplatformtick").await; Ok(true) }
             "nagle" => {
-                let script = r#"$ifs = Get-NetAdapter -ErrorAction SilentlyContinue | Select-Object -ExpandProperty InterfaceGuid -Unique; foreach ($guid in $ifs) { $base = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$guid"; Remove-ItemProperty -Path $base -Name TcpAckFrequency -ErrorAction SilentlyContinue; Remove-ItemProperty -Path $base -Name TCPNoDelay -ErrorAction SilentlyContinue }"#;
+                let script = r#"$ifs = Get-NetAdapter -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' } | Select-Object -ExpandProperty InterfaceGuid -Unique; foreach ($guid in $ifs) { $base = "HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$guid"; Remove-ItemProperty -Path $base -Name TcpAckFrequency -ErrorAction SilentlyContinue; Remove-ItemProperty -Path $base -Name TCPNoDelay -ErrorAction SilentlyContinue }"#;
                 let result = executor.execute_powershell(script).await;
                 Ok(result.exit_code == 0)
             }

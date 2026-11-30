@@ -40,11 +40,11 @@ export async function renderDashboard(host: HTMLElement): Promise<void> {
     </div>
 
     <div class="hero">
-      <h2>${t('Dashboard_QuickBoost_Title', 'Aceleração Mestra em 1 Clique')}</h2>
-      <p class="subtitle">${t('Dashboard_QuickBoost_Desc', 'Cria ponto de restauração, ativa Desempenho Máximo, otimiza rede e limpa caches.')}</p>
+      <h2>${t('Dashboard_QuickBoost_Title', 'Otimização de Gravação de Jogo')}</h2>
+      <p class="subtitle">${t('Dashboard_QuickBoost_Desc', 'Cria ponto de restauração e desativa gravação em segundo plano. Não altera plano de energia, DNS ou serviços.')}</p>
       <div class="progress"><div class="progress-bar" id="boost-progress"></div></div>
       <div class="actions">
-        <button class="btn btn-primary" id="btn-quick-boost">${t('Dashboard_QuickBoost_Button', 'Executar Master Boost')}</button>
+        <button class="btn btn-primary" id="btn-quick-boost">${t('Dashboard_QuickBoost_Button', 'Aplicar gravação leve')}</button>
         <button class="btn btn-secondary" id="btn-standby">${t('Dash_Purge_Standby', 'Liberar RAM (Standby)')}</button>
         <button class="btn btn-secondary" id="btn-report">${t('Report_Button', 'Relatório Completo')}</button>
         <button class="btn btn-secondary" id="btn-refresh">${t('Dashboard_Refresh_Button', 'Atualizar')}</button>
@@ -139,7 +139,7 @@ export async function renderDashboard(host: HTMLElement): Promise<void> {
     btn.disabled = true;
     const bar = el<HTMLDivElement>('#boost-progress');
     try {
-      addLog('⚡ ' + t('Boost_Starting', 'Iniciando Master Boost...'));
+      addLog('⚡ ' + t('Boost_Starting', 'Aplicando captura leve de jogo...'));
       if (bar) bar.style.width = '20%';
       await invoke('create_restore_point', { description: 'CapivaraBooster_QuickBoost' });
       if (bar) bar.style.width = '45%';
@@ -147,7 +147,7 @@ export async function renderDashboard(host: HTMLElement): Promise<void> {
       if (bar) bar.style.width = '80%';
       await refresh();
       if (bar) bar.style.width = '100%';
-      logCompletion(t('Boost_Done', 'Master Boost concluído'));
+      logCompletion(t('Boost_Done', 'Captura leve aplicada'));
     } catch (err) {
       addLog('❌ ' + String(err));
     } finally {

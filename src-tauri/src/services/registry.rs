@@ -74,6 +74,10 @@ impl RegistryService {
         key.get_value(value_name).ok()
     }
 
+    pub fn revert_tracked(&mut self) -> Result<bool, String> {
+        self.revert_all_tracked().map(|_| true)
+    }
+
     pub fn revert_all_tracked(&mut self) -> Result<usize, String> {
         let list = self.tracked.clone();
         let mut restored = 0;

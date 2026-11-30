@@ -689,6 +689,11 @@ pub async fn apply_update(state: State<'_, AppState>, version: String, installer
  Ok(outcome)
 }
 
+#[tauri::command]
+pub fn quit_app(app: tauri::AppHandle) {
+ app.exit(0);
+}
+
 #[derive(Serialize)]
 pub struct I18nPayload {
  pub language: String,

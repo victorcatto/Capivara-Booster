@@ -54,6 +54,8 @@ export async function applyPendingUpdate(): Promise<void> {
     }
     const popup = el<HTMLDivElement>('#update-popup');
     if (popup) setTimeout(() => popup.remove(), 4000);
+    addLog(t('Update_Restarting', 'Instalador iniciado. O app vai fechar para concluir a atualização...'));
+    setTimeout(() => invoke('quit_app').catch(() => undefined), 2500);
   } catch (err) {
     addLog('❌ ' + String(err));
     if (btn) { btn.disabled = false; btn.textContent = t('Update_Install', 'Atualizar agora'); }
@@ -119,6 +121,10 @@ async function boot(): Promise<void> {
   });
 
   el<HTMLButtonElement>('#btn-check-updates')?.addEventListener('click', () => checkUpdates(false));
+  el<HTMLButtonElement>('#btn-apply-update')?.addEventListener('click', () => applyPendingUpdate());
+
+  // Auto-update silencioso ao abrir (sem bloqueio)
+  setTimeout(() => checkUpdates(true), 2500);
 
   // Versão do app no sidebar: comando Rust dedicado (getVersion do plugin pode
   // não estar exposto em com build sem plugin-app; o comando é à prova de falha).

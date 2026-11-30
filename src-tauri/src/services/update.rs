@@ -50,14 +50,19 @@ impl UpdateService {
         let client = reqwest::Client::builder().user_agent("CapivaraBooster-Rust/2.0").build().map_err(|e| e.to_string())?;
         let response = client.get(&manifest.installer_url).send().await.map_err(|e| e.to_string())?;
         if !response.status().is_success() { return Err(format!("download retornou HTTP {}", response.status())); }
+        // Instalador sobe para a pasta local de Downloads e eleva na hora:
+        // GitHub as vezes bloqueia o download direto em %TEMP% por politicas de SmartScreen.
+        let path = std::env::var("USERPROFILE")
+            .map(|u| PathBuf::from(u).join("Downloads").join(format!("CapivaraBooster-Setup-v{}.exe", manifest.version)))
+            .unwrap_or_else(|_| std::env::temp_dir().join(format!("CapivaraBooster-Setup-v{}.exe", manifest.version)));
+        if let Some(parent) = path.parent() { let _ = std::fs::create_dir_all(parent); }
+        let mut file = tokio::fs::File::create(&path).await.map_err(|e| e.to_string())?;
         let bytes = response.bytes().await.map_err(|e| e.to_string())?;
         if bytes.len() < 1024 { return Err("instalador baixado é pequeno demais".into()); }
         if !manifest.sha256.is_empty() {
             let actual = hex(&Sha256::digest(&bytes));
             if !actual.eq_ignore_ascii_case(&manifest.sha256) { return Err("SHA-256 do instalador não confere".into()); }
         }
-        let path = std::env::temp_dir().join(format!("CapivaraBooster-Setup-v{}.exe", manifest.version));
-        let mut file = tokio::fs::File::create(&path).await.map_err(|e| e.to_string())?;
         file.write_all(&bytes).await.map_err(|e| e.to_string())?;
         file.flush().await.map_err(|e| e.to_string())?;
         let launched = launch_elevated(&path)?;
@@ -68,7 +73,7 @@ impl UpdateService {
 #[cfg(windows)]
 fn launch_elevated(path: &PathBuf) -> Result<bool, String> {
     std::process::Command::new("powershell.exe")
-        .args(["-NoProfile", "-NonInteractive", "-Command", &format!("Start-Process -FilePath '{}' -Verb RunAs -ArgumentList '/SILENT','/CLOSEAPPLICATIONS','/RESTARTAPPLICATIONS'", ps_quote(&path.display().to_string()))])
+        .args(["-NoProfile", "-NonInteractive", "-Command", &format!("Start-Process -FilePath '{}' -Verb RunAs -ArgumentList '/S'", ps_quote(&path.display().to_string()))])
         .spawn().map(|_| true).map_err(|e| e.to_string())
 }
 

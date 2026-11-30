@@ -77,6 +77,7 @@ fn main() {
             commands::get_startup_items,
             commands::check_updates,
             commands::apply_update,
+            commands::quit_app,
             commands::get_i18n,
             commands::set_language,
             commands::detect_lol_v3,

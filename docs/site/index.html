@@ -3,140 +3,208 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Capivara Booster - Otimização de Baixa Latência para Windows</title>
-  <meta name="description" content="Otimizador Windows 10/11 para jogos competitivos: debloat com 25 pacotes, limpeza de caches, ajustes de latência no kernel, perfis para CS2, Valorant, LoL e Path of Exile 1 e 2, atualização de drivers e relatório completo em PDF. Grátis e open source." />
+  <title>Capivara Booster - Baixa latência para Windows e games competitivos</title>
+  <meta name="description" content="Capivara Booster: otimizador gratuito e open source para Windows 10 e 11. Baixa latência, frametime estável, limpeza de cache e shaders, rollback seguro e perfis para CS2, Path of Exile 2 e League of Legends." />
+  <meta name="theme-color" content="#070A0F" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Capivara Booster - Baixa latência, frametime estável" />
+  <meta property="og:description" content="Otimizador gratuito e open source para Windows 10 e 11: latência baixa, limpeza inteligente e perfis para CS2, PoE 2 e LoL. Com rollback seguro." />
+  <meta property="og:image" content="hero-capivara.png" />
   <link rel="icon" href="favicon.ico" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="nav">
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <header class="nav" id="top">
     <div class="nav-inner">
-      <a class="brand" href="./">
-        <img src="logo.png" alt="Capivara Booster" class="brand-logo" />
+      <a class="brand" href="#top" aria-label="Capivara Booster - início">
+        <img src="logo.png" alt="Capivara Booster" class="brand-logo" width="36" height="36" />
         <span class="brand-name">CAPIVARA <b>BOOSTER</b></span>
       </a>
-      <nav class="nav-links">
-        <a href="#features" data-i18n="nav_features">Recursos</a>
-        <a href="#how" data-i18n="nav_how">Como funciona</a>
-        <a href="#patch-notes" data-i18n="nav_notes">Novidades</a>
-        <a href="#faq" data-i18n="nav_faq">FAQ</a>
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#recursos" data-i18n="nav_features">Recursos</a>
+        <a href="#jogos" data-i18n="nav_games">Jogos</a>
+        <a href="#novidades" data-i18n="nav_notes">Patch notes</a>
+        <a href="#download" data-i18n="nav_download_link">Download</a>
       </nav>
       <div class="nav-actions">
-        <div class="lang-switch">
-          <button id="lang-pt" class="active" type="button">PT-BR</button>
-          <button id="lang-en" type="button">EN-US</button>
+        <div class="lang-switch" role="group" aria-label="Idioma">
+          <button id="lang-pt" class="active" type="button">PT</button>
+          <button id="lang-en" type="button">EN</button>
         </div>
-        <a class="btn btn-primary" id="cta-nav" href="#" rel="noopener" data-i18n="nav_download">Baixar grátis</a>
+        <a class="btn btn-primary btn-sm" id="cta-nav" href="https://github.com/victorcatto/Capivara-Booster/releases/latest/download/CapivaraBooster-Setup.exe" rel="noopener" data-i18n="nav_download">Baixar grátis</a>
       </div>
     </div>
   </header>
 
   <main>
     <section class="hero">
+      <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
+      <div class="hero-glow" aria-hidden="true"></div>
       <div class="hero-inner">
-        <img src="banner-poe.png" alt="Capivara Booster: novo suporte Path of Exile 1 e 2" class="hero-banner" />
-        <div class="hero-badge-row">
-          <span class="pill pill-cyan" id="hero-version">v2.1.0</span>
-          <span class="pill" id="hero-date">—</span>
-          <span class="pill pill-violet">Windows 10/11</span>
-          <span class="pill">Rust + Tauri v2</span>
+        <div class="hero-copy">
+          <div class="hero-badge-row reveal">
+            <span class="pill pill-mono pill-live" id="hero-version">v3.0.0</span>
+            <span class="pill" id="hero-date">2026-11-30</span>
+            <span class="pill pill-ghost">Windows 10 | 11 64 bits</span>
+            <span class="pill pill-ghost">Rust + Tauri v2</span>
+          </div>
+          <h1 class="reveal" data-i18n="hero_title">Latência baixa, mira estável, jogo liso.</h1>
+          <p class="hero-sub reveal" data-i18n="hero_sub">Otimização segura para Windows 10 e 11: timers de 0,5 ms, plano de energia certo, limpeza de cache e shaders e rollback em 1 clique. Feito para CS2, Path of Exile 2 e League of Legends.</p>
+          <div class="hero-cta reveal">
+            <a class="btn btn-primary btn-lg" id="cta-hero" href="https://github.com/victorcatto/Capivara-Booster/releases/latest/download/CapivaraBooster-Setup.exe" rel="noopener">
+              <span data-i18n="hero_download">Baixar para Windows</span>
+              <small class="btn-sub mono" id="cta-hero-sub">v3.0.0 - 64 bits</small>
+            </a>
+            <a class="btn btn-ghost btn-lg" href="https://github.com/victorcatto/Capivara-Booster" rel="noopener" data-i18n="hero_source">Ver código fonte</a>
+          </div>
+          <p class="hero-note reveal" data-i18n="hero_note">Instalador oficial. Se o SmartScreen avisar, clique em Mais informações e em Executar assim mesmo. Confira o SHA-256 na página da release.</p>
+          <dl class="hero-stats reveal">
+            <div><dt class="mono">0,5 ms</dt><dd data-i18n="stat_timer">resolução de timer</dd></div>
+            <div><dt class="mono">1 clique</dt><dd data-i18n="stat_rollback">rollback seguro</dd></div>
+            <div><dt class="mono">100%</dt><dd data-i18n="stat_free">grátis e open source</dd></div>
+          </dl>
         </div>
-        <h1 data-i18n="hero_title">Frieza máxima, latência mínima.</h1>
-        <p class="hero-sub" data-i18n="hero_sub">Ferramenta gratuita de otimização de desempenho para jogadores competitivos de CS2, LoL e Path of Exile.</p>
-        <div class="hero-cta">
-          <a class="btn btn-primary btn-lg" id="cta-hero" href="#" rel="noopener" data-i18n="hero_download">Baixar para Windows</a>
-          <a class="btn btn-ghost btn-lg" href="https://github.com/victorcatto/Capivara-Booster" rel="noopener" data-i18n="hero_source">Ver código-fonte</a>
+        <div class="hero-visual reveal">
+          <img src="hero-capivara.png" alt="Capivara jogadora com headset e monitor de FPS" class="hero-art" fetchpriority="high" />
+          <div class="app-mock" aria-hidden="true">
+            <div class="app-mock-bar"><span></span><span></span><span></span></div>
+            <p class="mono app-mock-title">capivara-booster <em>v3.0.0</em></p>
+            <ul class="mono">
+              <li><i class="ok"></i>timer 0,5 ms aplicado</li>
+              <li><i class="ok"></i>plano Ultimate Performance ativo</li>
+              <li><i class="ok"></i>shader cache limpo</li>
+              <li><i class="ok"></i>snapshot v3 salvo</li>
+            </ul>
+            <div class="fps-row mono">
+              <span>CS2 420 FPS</span><span>PoE 2 240 FPS</span><span>LoL 600 FPS</span>
+            </div>
+          </div>
         </div>
-        <p class="hero-note" data-i18n="hero_note">Instalador oficial para Windows 10/11 (64 bits). Se o SmartScreen avisar, clique em "Mais informações" e "Executar assim mesmo".</p>
       </div>
     </section>
 
-    <section class="section" id="features">
-      <h2 data-i18n="features_title">O que o Capivara Booster faz</h2>
-      <p class="section-sub" data-i18n="features_sub">Motor de baixa latência, limpeza profunda e perfis de jogo, tudo reversível.</p>
-      <div class="grid">
-        <article class="card">
-          <img class="card-img" src="icon-latencia.png" alt="" />
-          <h3 data-i18n="f1_title">Motor de baixa latência</h3>
-          <p data-i18n="f1_desc">Dynamic Tick, timers sintéticos, MMCSS, Win32PrioritySeparation, filas de mouse e teclado, HAGS, PCIe ASPM e mais: 11 tweaks reversíveis com um clique.</p>
+    <section class="section" id="recursos">
+      <p class="kicker reveal" data-i18n="features_kicker">Pilares do app</p>
+      <h2 class="reveal" data-i18n="features_title">O que o Capivara Booster faz</h2>
+      <p class="section-sub reveal" data-i18n="features_sub">Quatro pilares, tudo reversível e com ponto de restauração antes de aplicar.</p>
+      <div class="grid grid-4">
+        <article class="card reveal">
+          <div class="card-icon" aria-hidden="true"><img src="icon-latencia.png" alt="" loading="lazy" width="40" height="40" /></div>
+          <h3 data-i18n="f1_title">Sistema e energia</h3>
+          <p data-i18n="f1_desc">Dynamic Tick ajustado, MMCSS, prioridade Win32, filas de mouse e teclado, HAGS, ASPM e plano Ultimate Performance. Cada ajuste com reversão.</p>
+          <p class="mono card-tag">11 tweaks - reversível</p>
         </article>
-        <article class="card">
-          <img class="card-img" src="icon-cs2.png" alt="" />
+        <article class="card reveal">
+          <div class="card-icon" aria-hidden="true"><img src="icon-limpeza.png" alt="" loading="lazy" width="40" height="40" /></div>
+          <h3 data-i18n="f2_title">Limpeza inteligente</h3>
+          <p data-i18n="f2_desc">Temp, Prefetch, Windows Update, DNS e shaders DirectX, NVIDIA e AMD medidos em paralelo. Botão Procurar cache mostra o tamanho antes de limpar.</p>
+          <p class="mono card-tag">scan antes - sem apagar no escuro</p>
+        </article>
+        <article class="card reveal">
+          <div class="card-icon" aria-hidden="true"><img src="icon-sistema.png" alt="" loading="lazy" width="40" height="40" /></div>
+          <h3 data-i18n="f3_title">Rollback seguro</h3>
+          <p data-i18n="f3_desc">Snapshot transacional antes de cada aplicação, backup de .ini e .cfg e botão Restaurar Padrão que limpa resquícios de versões antigas.</p>
+          <p class="mono card-tag">snapshots/v3_pre_apply.json</p>
+        </article>
+        <article class="card reveal">
+          <div class="card-icon" aria-hidden="true">🧩</div>
+          <h3 data-i18n="f4_title">Arquitetura modular v3</h3>
+          <p data-i18n="f4_desc">Motor em Rust com módulos por jogo e por sistema: CS2, PoE, LoL, drivers, limpeza, energia e relatório. Base pronta para crescer sem quebrar o que já funciona.</p>
+          <p class="mono card-tag">rust - tauri v2 - mit</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="jogos">
+      <p class="kicker reveal" data-i18n="games_kicker">Jogos suportados</p>
+      <h2 class="reveal" data-i18n="games_title">Perfis prontos para o seu jogo</h2>
+      <p class="section-sub reveal" data-i18n="games_sub">Detecção automática da instalação, backup antes de mudar e boost do processo ao vivo.</p>
+      <div class="grid grid-3">
+        <article class="card game reveal">
+          <div class="card-icon" aria-hidden="true"><img src="icon-cs2.png" alt="" loading="lazy" width="40" height="40" /></div>
           <h3>Counter-Strike 2</h3>
-          <p data-i18n="f2_desc">autoexec.cfg competitivo, prioridade e afinidade por IFEO, exclusões no Defender, limpeza do shader cache e boost do processo ao vivo.</p>
+          <p data-i18n="g1_desc">autoexec.cfg competitivo, cs2_video.txt, launch options, prioridade por IFEO, exclusões no Defender, limpeza do shader cache e timer de 0,5 ms.</p>
+          <ul class="mono game-list"><li>AC only CPMINCORES</li><li>ntdll NtSetTimerResolution</li><li>VAC / FACEIT / GC safe</li></ul>
         </article>
-        <article class="card">
-          <div class="card-icon">🎯</div>
-          <h3>VALORANT</h3>
-          <p data-i18n="f3_desc">Riot Client em prioridade baixa, exclusões do Vanguard no Defender e limpeza de logs e webcache.</p>
+        <article class="card game reveal">
+          <div class="card-icon" aria-hidden="true">💀</div>
+          <h3>Path of Exile 2</h3>
+          <p data-i18n="g2_desc">Perfil da engine GGG com DLSS Quality, ReBAR e AutoHDR, global illumination no baixo, som enxuto e limpeza segura do ShaderCacheD3D12 e Vulkan.</p>
+          <ul class="mono game-list"><li>DLSS Quality</li><li>ReBAR + AutoHDR</li><li>Lockstep / Predictive</li></ul>
         </article>
-        <article class="card">
-          <img class="card-img" src="icon-lol.png" alt="" />
+        <article class="card game reveal">
+          <div class="card-icon" aria-hidden="true"><img src="icon-lol.png" alt="" loading="lazy" width="40" height="40" /></div>
           <h3>League of Legends</h3>
-          <p data-i18n="f4_desc">Low Spec Mode, Close Client, VSync off, backup automático do game.cfg e exclusões no Defender.</p>
+          <p data-i18n="g3_desc">Detecção em cascata do Riot Client, prioridade só no Game League of Legends.exe, preservação total do Vanguard e ajuste seguro do game.cfg.</p>
+          <ul class="mono game-list"><li>vgc / vgk.sys intactos</li><li>game.cfg com backup</li><li>multi origem: yaml + registro</li></ul>
         </article>
-        <article class="card">
-          <div class="card-icon">💀</div>
-          <h3 data-i18n="f7_title">Path of Exile (1 & 2)</h3>
-          <p data-i18n="f7_desc">Perfil da engine GGG: iluminação global desativada (ganho de 30 a 75% de FPS em mapas densos), canais de som baixos, alternador Lockstep/Predictive, GPU de alto desempenho, Nagle off e limpeza segura de shader cache.</p>
-        </article>
-        <article class="card">
-          <img class="card-img" src="icon-limpeza.png" alt="" />
-          <h3 data-i18n="f5_title">Debloat e limpeza profunda</h3>
-          <p data-i18n="f5_desc">15 pacotes UWP de remoção segura, telemetria e DiagTrack desativados, caches de Temp, Prefetch, Windows Update, DNS e shaders DirectX/NVIDIA/AMD.</p>
-        </article>
-        <article class="card">
-          <img class="card-img" src="icon-sistema.png" alt="" />
-          <h3 data-i18n="f6_title">Segurança e rollback</h3>
-          <p data-i18n="f6_desc">Ponto de restauração antes de tudo, rastreamento de cada chave alterada no Registro, rollback em 1 clique e backups de configuração.</p>
-        </article>
-        <article class="card">
-          <div class="card-icon">🧭</div>
-          <h3 data-i18n="f8_title">Driver Booster</h3>
-          <p data-i18n="f8_desc">Atualização de driver em 1 clique via Windows Update com fallback no fabricante (fontes oficiais verificadas), backup pnputil antes e card com o hardware completo.</p>
-        </article>
-        <article class="card">
-          <div class="card-icon">📄</div>
-          <h3 data-i18n="f9_title">Relatório Completo</h3>
-          <p data-i18n="f9_desc">Telemetria ao vivo: carga e temperatura da CPU, RAM, driver da GPU, discos, plano de energia, timers, placa-mãe e BIOS, exportados em PDF com a marca na área de trabalho.</p>
-        </article>
+      </div>
+      <div class="center reveal">
+        <a class="btn btn-ghost" href="https://github.com/victorcatto/Capivara-Booster#readme" rel="noopener" data-i18n="games_more">Ver lista completa no README</a>
       </div>
     </section>
 
-    <section class="section section-alt" id="how">
-      <h2 data-i18n="how_title">Como funciona</h2>
+    <section class="section" id="novidades">
+      <p class="kicker reveal" data-i18n="notes_kicker">Patch notes</p>
+      <h2 class="reveal" data-i18n="notes_title">O que mudou</h2>
+      <p class="section-sub reveal" data-i18n="notes_sub">A versão atual em destaque e a anterior para comparar. Sem duplicar idioma: a página mostra só o seu.</p>
+      <div class="tabs reveal" role="tablist" aria-label="Versões">
+        <button class="tab active mono" id="tab-current" role="tab" aria-selected="true" type="button">v3.0.0</button>
+        <button class="tab mono" id="tab-prev" role="tab" aria-selected="false" type="button">v2.5.0</button>
+      </div>
+      <div id="notes-list" class="notes reveal">
+        <p class="text-muted" data-i18n="notes_loading">Carregando patch notes...</p>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="download">
+      <h2 class="reveal" data-i18n="dl_title">Pronto para reduzir sua latência?</h2>
+      <p class="section-sub reveal" data-i18n="dl_sub">Um instalador, Windows 10 e 11 64 bits, sem dependências.</p>
+      <div class="dl-card reveal">
+        <div>
+          <p class="mono dl-version" id="dl-version">v3.0.0 - 2026-11-30</p>
+          <p class="mono dl-hash" id="dl-hash">sha256: disponível na página da release</p>
+          <p class="dl-plat" data-i18n="dl_plat">Windows 10 / 11 64 bits - WebView2 já incluído no Windows atualizado</p>
+        </div>
+        <div class="dl-actions">
+          <a class="btn btn-primary btn-lg" id="cta-bottom" href="https://github.com/victorcatto/Capivara-Booster/releases/latest/download/CapivaraBooster-Setup.exe" rel="noopener" data-i18n="cta_download">Baixar Capivara Booster</a>
+          <button class="btn btn-ghost" id="btn-copy-link" type="button" data-i18n="dl_copy">Copiar link</button>
+        </div>
+      </div>
       <div class="steps">
-        <div class="step"><span class="step-num">1</span><h3 data-i18n="how1_title">Baixe e instale</h3><p data-i18n="how1_desc">Clique no botão de download e execute o instalador oficial. Sem dependências: um único executável em Rust.</p></div>
-        <div class="step"><span class="step-num">2</span><h3 data-i18n="how2_title">Crie conta e escolha o perfil</h3><p data-i18n="how2_desc">O login é obrigatório. Crie o ponto de restauração, escolha o perfil de jogo ou aplique o perfil recomendado de latência.</p></div>
-        <div class="step"><span class="step-num">3</span><h3 data-i18n="how3_title">Jogue com menos latência</h3><p data-i18n="how3_desc">Acompanhe tudo no console ao vivo. Reverta qualquer ajuste em um clique se precisar.</p></div>
+        <div class="step reveal"><span class="step-num">1</span><h3 data-i18n="how1_title">Baixe e instale</h3><p data-i18n="how1_desc">Execute o instalador oficial. Um único executável em Rust, sem barras extras.</p></div>
+        <div class="step reveal"><span class="step-num">2</span><h3 data-i18n="how2_title">Crie conta e proteja</h3><p data-i18n="how2_desc">O login é obrigatório. O app cria ponto de restauração e snapshot antes de tudo.</p></div>
+        <div class="step reveal"><span class="step-num">3</span><h3 data-i18n="how3_title">Aplique e jogue</h3><p data-i18n="how3_desc">Escolha o perfil do seu jogo. O console confirma cada etapa com OK. Reversão em 1 clique.</p></div>
       </div>
     </section>
 
-    <section class="section" id="patch-notes">
-      <h2 data-i18n="notes_title">Últimas novidades</h2>
-      <p class="section-sub" data-i18n="notes_sub">As duas versões mais recentes, direto do repositório oficial.</p>
-      <div id="notes-list" class="notes"><p class="text-muted" data-i18n="notes_loading">Carregando patch notes…</p></div>
-    </section>
-
-    <section class="section section-alt" id="faq">
-      <h2>FAQ</h2>
-      <div class="faq">
-        <details><summary data-i18n="q1">É seguro?</summary><p data-i18n="a1">Sim. Cada otimização cria ponto de restauração e pode ser revertida em um clique. O código é aberto no GitHub.</p></details>
+    <section class="section" id="faq">
+      <h2 class="reveal">FAQ</h2>
+      <div class="faq reveal">
+        <details><summary data-i18n="q1">É seguro?</summary><p data-i18n="a1">Sim. Cada otimização cria ponto de restauração e snapshot, e pode ser revertida em um clique. O código é aberto no GitHub.</p></details>
         <details><summary data-i18n="q2">Preciso pagar?</summary><p data-i18n="a2">Não. O Capivara Booster é gratuito e open source (MIT).</p></details>
-        <details><summary data-i18n="q3">Funciona no meu Windows?</summary><p data-i18n="a3">Windows 10 e 11, 64 bits, com WebView2 (pré-instalado no Windows atualizado).</p></details>
+        <details><summary data-i18n="q3">Funciona no meu Windows?</summary><p data-i18n="a3">Windows 10 e 11, 64 bits, com WebView2, que já vem no Windows atualizado.</p></details>
         <details><summary data-i18n="q4">Por que o SmartScreen avisa?</summary><p data-i18n="a4">Porque o instalador open source não tem assinatura de código paga. Confira o SHA-256 na página da release e execute mesmo assim.</p></details>
-        <details><summary data-i18n="q5">Preciso de conta?</summary><p data-i18n="a5">Sim, o login é obrigatório. Cadastro restrito a Gmail, Outlook, Yahoo e Yahoo Brasil.</p></details>
+        <details><summary data-i18n="q5">Preciso de conta?</summary><p data-i18n="a5">Sim, o login é obrigatório. Cadastro com provedores populares como Gmail, Outlook e Yahoo.</p></details>
       </div>
-    </section>
-
-    <section class="section cta-final">
-      <h2 data-i18n="cta_title">Pronto para reduzir sua latência?</h2>
-      <a class="btn btn-primary btn-lg" id="cta-bottom" href="#" rel="noopener" data-i18n="cta_download">Baixar Capivara Booster</a>
     </section>
   </main>
 
   <footer class="footer">
-    <p>© 2026 Capivara Booster · <a href="https://github.com/victorcatto/Capivara-Booster" rel="noopener">GitHub</a> · MIT License</p>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="logo.png" alt="Capivara Booster" width="28" height="28" loading="lazy" />
+        <p>© 2026 Capivara Booster <span class="mono">- MIT License</span></p>
+        <p class="footer-safe" data-i18n="footer_safe">Compatível com Windows 10 e 11 64 bits. O app nunca desativa antivírus nem mexe no Vanguard. Tudo com backup e reversão.</p>
+      </div>
+      <nav class="footer-links" aria-label="Links úteis">
+        <a href="https://github.com/victorcatto/Capivara-Booster" rel="noopener">GitHub</a>
+        <a href="https://github.com/victorcatto/Capivara-Booster/releases" rel="noopener" data-i18n="footer_releases">Releases</a>
+        <a href="https://github.com/victorcatto/Capivara-Booster#readme" rel="noopener" data-i18n="footer_docs">Documentação</a>
+      </nav>
+    </div>
   </footer>
 
   <script src="app.js"></script>

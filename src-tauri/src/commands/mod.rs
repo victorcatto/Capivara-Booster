@@ -337,10 +337,17 @@ pub fn get_app_version() -> String {
 #[tauri::command]
 pub async fn get_server_status(state: State<'_, AppState>) -> Result<Vec<crate::services::server_status::ServerStatus>, String> {
     let locale = state.i18n.lock().unwrap().current_language.clone();
+    let north_america = !locale.starts_with("pt") && !locale.starts_with("es");
+    let (val_code, val_host, lol_code, lol_host) = if north_america {
+        ("na", "na1.api.riotgames.com", "na1", "na1.api.riotgames.com")
+    } else {
+        ("br", "valorant.secure.dyn.riotcdn.net", "br1", "br1.api.riotgames.com")
+    };
     let mut out = Vec::new();
     out.push(crate::services::server_status::ServerStatusService::cs2_status(&locale).await);
-    out.push(crate::services::server_status::ServerStatusService::riot_status("VALORANT", "br", "valorant.secure.dyn.riotcdn.net").await);
-    out.push(crate::services::server_status::ServerStatusService::riot_status("League of Legends", "br1", "br1.api.riotgames.com").await);
+    out.push(crate::services::server_status::ServerStatusService::riot_status("VALORANT", val_code, val_host).await);
+    out.push(crate::services::server_status::ServerStatusService::riot_status("League of Legends", lol_code, lol_host).await);
+    out.push(crate::services::server_status::ServerStatusService::poe2_status(&locale).await);
     Ok(out)
 }
 

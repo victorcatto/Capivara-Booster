@@ -1,4 +1,4 @@
-import { invoke } from '../tauri';
+﻿import { invoke } from '../tauri';
 import { t } from '../i18n';
 import { addLog, logCompletion, el } from '../shell';
 
@@ -21,7 +21,7 @@ export async function renderDashboard(host: HTMLElement): Promise<void> {
       <div class="status-card"><h4>${t('Dash_Power', 'Plano de Energia')}</h4><strong id="tm-plan" class="text-muted">—</strong><small id="hpet-status">—</small></div>
     </div>
 
-    <div class="status-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+    <div class="status-grid status-grid-2">
       <div class="status-card"><h4>${t('Dash_Latency_Badge', 'Latência')}</h4><strong id="latency-badge" class="text-muted">—</strong><small>HPET / Dynamic Tick</small></div>
       <div class="status-card"><h4>${t('Dash_Games_Card', 'Esports Suite')}</h4><strong id="games-summary">—</strong><small>CS2 / Valorant / LoL / PoE</small></div>
     </div>
@@ -32,7 +32,7 @@ export async function renderDashboard(host: HTMLElement): Promise<void> {
         <button class="btn btn-secondary btn-sm" id="btn-refresh-servers">${t('Servers_Refresh', 'Atualizar ping')}</button>
       </div>
       <p class="subtitle" style="margin-bottom:12px;">${t('Servers_Sub', 'Latência real da sua máquina até os servidores regionais de CS2, VALORANT e LoL.')}</p>
-      <div id="servers-list" class="status-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+      <div id="servers-list" class="status-grid status-grid-4">
         <div class="status-card"><h4>Counter-Strike 2</h4><strong class="text-muted">—</strong></div>
         <div class="status-card"><h4>VALORANT</h4><strong class="text-muted">—</strong></div>
         <div class="status-card"><h4>League of Legends</h4><strong class="text-muted">—</strong></div>
@@ -194,3 +194,4 @@ async function refreshServers(): Promise<void> {
     }).join('');
   } catch (e) { addLog('⚠️ ' + String(e)); }
 }
+

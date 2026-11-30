@@ -78,6 +78,25 @@ impl ServerStatusService {
         }
     }
 
+    /// PoE 2 (Grinding Gear Games): sem API publica de status, medimos RTT real
+    /// ate o realm oficial da regiao. Status = Online se o TCP responde.
+    pub async fn poe2_status(region_locale: &str) -> ServerStatus {
+        let region = Self::region_label(region_locale);
+        let host = "poe2.pathofexile.com";
+        let ping = Self::ping_host(host, 443, 3).await;
+        let status = if ping.is_some() { "Online".to_string() } else { "Desconhecido".to_string() };
+        ServerStatus {
+            game: "Path of Exile 2".into(),
+            region: region.into(),
+            service: "GGG Realm".into(),
+            status,
+            ping_ms: ping,
+            quality: Self::quality(ping),
+            endpoint: "Grinding Gear Games - poe2.pathofexile.com".into(),
+            last_checked: chrono_now(),
+        }
+    }
+
     pub async fn riot_status(game: &str, region_code: &str, host: &str) -> ServerStatus {
         let client = reqwest::Client::builder().timeout(Duration::from_secs(8)).build().unwrap_or_default();
         let status_url = if game == "valorant" {

@@ -227,6 +227,16 @@ body {
   margin-bottom: 24px;
 }
 
+.status-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.status-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.status-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+@media (max-width: 860px) {
+  .status-grid,
+  .status-grid-2,
+  .status-grid-3 { grid-template-columns: 1fr; }
+}
+
 .status-card {
   background: var(--gradient-card);
   border: 1px solid var(--card-border);

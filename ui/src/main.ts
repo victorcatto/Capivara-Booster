@@ -68,6 +68,7 @@ function renderUpdateBanner(): void {
   if (existing) existing.remove();
   if (!pendingUpdate?.available || !pendingUpdate.version) return;
   if (sessionStorage.getItem('update-dismissed') === pendingUpdate.version) return;
+  const canInstall = Boolean(pendingUpdate.installer_url && pendingUpdate.sha256);
   const popup = document.createElement('div');
   popup.id = 'update-popup';
   popup.className = 'update-popup';
@@ -78,13 +79,22 @@ function renderUpdateBanner(): void {
     </div>
     <p class="update-popup-notes">${(pendingUpdate.changelog || '').slice(0, 320)}</p>
     <div class="update-popup-actions">
-      <button class="btn btn-secondary btn-sm" id="btn-update-later">${t('Update_Later', 'Depois')}</button>
-      <button class="btn btn-primary btn-sm" id="btn-apply-update">${t('Update_Install', 'Atualizar agora')}</button>
+      <button class="btn btn-secondary btn-sm" id="btn-update-later" type="button">${t('Update_Later', 'Depois')}</button>
+      ${canInstall
+        ? `<button class="btn btn-primary btn-sm" id="btn-apply-update" type="button">${t('Update_Install', 'Atualizar agora')}</button>`
+        : `<button class="btn btn-primary btn-sm" id="btn-update-open-release" type="button">${t('Update_Open_Release', 'Abrir página da release')}</button>`}
     </div>`;
   document.body.appendChild(popup);
   el<HTMLButtonElement>('#btn-update-close')?.addEventListener('click', () => { sessionStorage.setItem('update-dismissed', pendingUpdate!.version || ''); popup.remove(); });
   el<HTMLButtonElement>('#btn-update-later')?.addEventListener('click', () => { sessionStorage.setItem('update-dismissed', pendingUpdate!.version || ''); popup.remove(); });
-  el<HTMLButtonElement>('#btn-apply-update')?.addEventListener('click', () => applyPendingUpdate());
+  if (canInstall) {
+    el<HTMLButtonElement>('#btn-apply-update')?.addEventListener('click', () => applyPendingUpdate());
+  } else {
+    el<HTMLButtonElement>('#btn-update-open-release')?.addEventListener('click', () => {
+      openUrl('https://github.com/victorcatto/Capivara-Booster/releases/latest');
+      popup.remove();
+    });
+  }
 }
 
 async function checkUpdates(silent: boolean): Promise<void> {
@@ -93,6 +103,8 @@ async function checkUpdates(silent: boolean): Promise<void> {
     if (result.available && result.version) {
       pendingUpdate = result;
       addLog(`🚀 ${t('Update_Available', 'Nova versão disponível')}: v${result.version}`);
+      if (result.installer_url) addLog(`🔗 ${t('Update_Link', 'Link do instalador')}: ${result.installer_url}`);
+      if (result.sha256) addLog(`🔐 SHA-256: ${result.sha256}`);
       renderUpdateBanner();
     } else if (!silent) {
       pendingUpdate = null;

@@ -1,4 +1,4 @@
-import { invoke } from '../tauri';
+﻿import { invoke } from '../tauri';
 import { t } from '../i18n';
 import { addLog, logCompletion, el } from '../shell';
 
@@ -67,7 +67,7 @@ export async function renderPoe(host: HTMLElement): Promise<void> {
       </div>
     </div>
 
-    <div class="status-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+    <div class="status-grid status-grid-2">
       <div class="status-card">
         <h4>PoE 1</h4>
         <strong class="${poe1?.found ? 'text-success' : 'text-muted'}">${poe1?.found ? t('Poe_Found', 'Instalado') : t('Poe_NotFound', 'Não encontrado')}</strong>

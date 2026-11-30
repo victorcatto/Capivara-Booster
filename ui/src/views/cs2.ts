@@ -1,4 +1,4 @@
-import { invoke } from '../tauri';
+﻿import { invoke } from '../tauri';
 import { t } from '../i18n';
 import { addLog, logCompletion, el } from '../shell';
 
@@ -32,7 +32,7 @@ export async function renderCs2(host: HTMLElement): Promise<void> {
     <h1>Counter-Strike 2</h1>
     <p class="subtitle">${t('Cs2_Subtitle', 'Perfil competitivo completo: registro, energia, timers, shaders e configs do jogo. Tudo com backup e reversão em um clique.')}</p>
 
-    <div class="status-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+    <div class="status-grid status-grid-2">
       <div class="status-card"><h4>${t('Cs2_Install', 'Instalação')}</h4><strong id="cs2-found">${install.found ? t('Cs2_Found', 'Detectada') : t('Cs2_NotFound', 'Não encontrada')}</strong><small class="mono">${install.exe_path || 'Steam'}</small></div>
       <div class="status-card"><h4>${t('Cs2_Cfg', 'Pasta de configs')}</h4><strong class="mono" style="font-size:12px;">${install.cfg_dir || '—'}</strong><small class="mono">${install.video_txt ? 'cs2_video.txt OK' : 'cs2_video.txt ausente'}</small></div>
     </div>
@@ -117,3 +117,4 @@ export async function renderCs2(host: HTMLElement): Promise<void> {
     }
   });
 }
+

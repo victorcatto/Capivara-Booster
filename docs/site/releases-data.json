@@ -1,5 +1,25 @@
 [
   {
+    "tag": "v3.0.0",
+    "name": "Capivara Booster v3.0.0 (Rust Edition)",
+    "date": "2026-11-30",
+    "url": "https://github.com/victorcatto/Capivara-Booster/releases/tag/v3.0.0",
+    "installer": "https://github.com/victorcatto/Capivara-Booster/releases/download/v3.0.0/CapivaraBooster-Setup.exe",
+    "notes": [
+      "## Capivara Booster v3.0.0 (Major Release)\r",
+      "### PT-BR\r",
+      "- **Rollback Transacional (`v3.0.0`):** Snapshot automático em `snapshots/v3_pre_apply.json` (incluindo plano de energia original) e botão **Restaurar Padrão (v3.0.0)** para reverter chaves de registro, arquivos `.ini`/`.cfg`, plano de energia e limpar resquícios legados da v2.5.0.\r",
+      "- **Detecção Dinâmica de Hardware:** Topologia completa de CPU (núcleos físicos/lógicos, SMT, detecção híbrida P-Cores/E-Cores), arquitetura e VRAM da GPU (NVIDIA Pascal/Turing/Ampere/Ada/Blackwell, AMD RDNA, Intel Arc) e tipo de disco (`NVMe` / `SSD` / `HDD`).\r",
+      "- **Módulo League of Legends Refatorado:** Detecção multi-origem em cascata (metadados YAML/JSON da Riot, registro Uninstall, `RiotClientInstalls.json` e varredura de drives), diferenciação entre `LeagueClientUx.exe` e `Game\\League of Legends.exe`, prioridade exclusiva no executável da partida, preservação total do **Riot Vanguard (`vgc` / `vgk.sys`)** e otimização de `Config\\game.cfg`.\r",
+      "- **Counter-Strike 2 (Source 2):** Plano *Ultimate Performance* com `CPMINCORES=100` e `PROCTHROTTLEMIN=100` em AC/Desktop, `NtSetTimerResolution` nativo via FFI (`ntdll.dll`) sem overhead de PowerShell e compatibilidade estrita com VAC / FACEIT / Gamers Club.\r",
+      "### EN-US\r",
+      "- **Transactional Rollback (`v3.0.0`):** Automatic pre-apply snapshot in `snapshots/v3_pre_apply.json` (including active power plan GUID) plus **Restore Defaults (v3.0.0)** to revert registry keys, `.ini`/`.cfg` files, power scheme and clean up legacy v2.5.0 remnants.\r",
+      "- **Dynamic Hardware Detection:** Full CPU topology (physical/logical cores, SMT, hybrid P/E-Core detection), GPU architecture & VRAM, and storage type (`NVMe` / `SSD` / `HDD`).\r",
+      "- **League of Legends Overhaul:** Multi-source cascade detection (Riot YAML/JSON metadata, Uninstall registry, `RiotClientInstalls.json`, drive scan), strict separation of `LeagueClientUx.exe` vs `Game\\League of Legends.exe`, exclusive match-binary priority, strict **Riot Vanguard (`vgc` / `vgk.sys`)** preservation, and `Config\\game.cfg` optimization.\r",
+      "- **Counter-Strike 2 (Source 2):** *Ultimate Performance* with `CPMINCORES=100` and `PROCTHROTTLEMIN=100` on AC/Desktop, native `ntdll!NtSetTimerResolution` FFI (0.5ms) without PowerShell overhead, and full VAC / FACEIT / Gamers Club compatibility.\r"
+    ]
+  },
+  {
     "tag": "v2.5.0",
     "name": "Capivara Booster v2.5.0 (Rust Edition)",
     "date": "2026-11-30",
@@ -17,25 +37,6 @@
       "- **Path of Exile 1 & 2:** DLSS Quality preset, ReBAR/AutoHDR in `UserGpuPreferences`, 0.5ms timer and live boost.\r",
       "- **Refined UI:** Updated esports dark palette (`#0B0E14` / `#151B26`), elevated cards, custom scrollbars, aligned latency/startup/backup rows and improved responsiveness.\r",
       "- **Driver Booster & Cleaner:** Driver source pool with HTTP HEAD verification, cache scan button and parallel `rayon` measurement.\r"
-    ]
-  },
-  {
-    "tag": "v2.4.3",
-    "name": "Capivara Booster v2.4.3 (Rust Edition)",
-    "date": "2026-11-26",
-    "url": "https://github.com/victorcatto/Capivara-Booster/releases/tag/v2.4.3",
-    "installer": "https://github.com/victorcatto/Capivara-Booster/releases/download/v2.4.3/CapivaraBooster-Setup.exe",
-    "notes": [
-      "## Added",
-      "- Landing page showcase expanded to 9 feature cards: Driver Booster and Full System Report now have their own cards, with rewritten and factually accurate descriptions for the dedicated CS2 menu, the 25-package debloater with real state and restore, and the PoE profile (DLSS Quality, ReBAR, 0.5 ms timer) in both PT-BR and EN-US",
-      "- Maximized landing responsiveness: four breakpoints (1080/800/480 px), feature grid from 3 to 2 to 1 columns, full-width CTAs on mobile, fluid images and adaptive typography",
-      "- Path of Exile page redesigned: editorial hero with badges (PoE 1/2, DX12/Vulkan, DLSS Quality), clickable option cards with hover feedback and a Recommended preset button that restores the official defaults",
-      "## Changed",
-      "- Meta description now lists the real module set (25-package debloat, driver updates, PDF report) for better SEO",
-      "## PT-BR",
-      "- Showcase da landing expandido para 9 cards de recursos: Driver Booster e Relatório Completo agora têm cards próprios, com descrições reescritas e factualmente corretas para o menu dedicado do CS2, o debloater de 25 pacotes com estado real e restauração, e o perfil do PoE (DLSS Quality, ReBAR, timer de 0,5 ms) em PT-BR e EN-US",
-      "- Responsividade máxima da landing: quatro breakpoints (1080/800/480 px), grid de 3 para 2 para 1 colunas, CTAs em largura total no celular, imagens fluidas e tipografia adaptativa",
-      "- Página do Path of Exile repaginada: hero editorial com badges (PoE 1/2, DX12/Vulkan, DLSS Quality), opções em cards clicáveis com hover e botão Recomendados que restaura o preset oficial"
     ]
   }
 ]

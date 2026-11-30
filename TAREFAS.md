@@ -13,4 +13,3 @@
 - **Depende do Victor:** testes reais em Windows (Registro, DPAPI, HPET, Defender, telemetria, driver 1 clique, relatório PDF); certificado de assinatura de código, se desejar reduzir o aviso do SmartScreen.
 - **Depende do Claude:** confirmar releases, manter CI verde e evoluir a UI.
 - **Depende de outra pessoa:** autoridade certificadora, caso seja usada assinatura de código.
-

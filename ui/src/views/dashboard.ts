@@ -40,8 +40,8 @@ export async function renderDashboard(host: HTMLElement): Promise<void> {
 
     <div class="card">
       <h3>🛡️ ${t('Dashboard_Safety_Title', 'Garantia de Segurança')}</h3>
-      <p class="subtitle">${t('Dashboard_Safety_Desc', 'Ponto de restauração automático antes de qualquer alteração.')}</p>
-      <div class="actions">
+      <p class="subtitle" style="margin-bottom:16px;">${t('Dashboard_Safety_Desc', 'Ponto de restauração automático antes de qualquer alteração.')}</p>
+      <div class="actions" style="margin-top:0;">
         <button class="btn btn-secondary" id="btn-restore-point">${t('Restore_Create_Point', 'Criar Ponto de Restauração')}</button>
         <button class="btn btn-danger" id="btn-revert-registry">${t('Backup_RevertRegistry', 'Reverter Tweaks de Registro')}</button>
       </div>
@@ -60,7 +60,7 @@ export async function renderDashboard(host: HTMLElement): Promise<void> {
       if (bar) bar.style.width = `${Math.min(pct, 100)}%`;
       set('#tm-ram-pct', `${pct}% ${t('Dash_Ram_Used', 'em uso')}`);
       set('#tm-gpu', tm.gpu_name || '—');
-      set('#tm-uptime', t('Dash_Uptime', 'Ligado há') + ` ${tm.uptime_hours}h`);
+      set('#tm-uptime', `${t('Dash_Uptime', 'Ligado há')} ${tm.uptime_hours}h`);
       set('#tm-plan', tm.power_plan || '—');
     } catch { /* telemetria falhou: cards ficam com — */ }
 

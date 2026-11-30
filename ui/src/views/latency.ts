@@ -39,12 +39,12 @@ export async function renderLatency(host: HTMLElement): Promise<void> {
     list.innerHTML = tweaks.map((tweak, idx) => `
       <div class="list-row">
         <span title="${tweak.tooltip.replace(/"/g, '&quot;')}" class="tweak-info">ℹ️</span>
-        <div>
+        <div style="flex:1;">
           <div class="name">${tweak.title} ${tweak.requires_reboot ? `<span class="badge badge-reboot">${t('Badge_RequiresReboot', 'Requer reinício')}</span>` : ''}</div>
           <div class="desc">${tweak.description}</div>
-          <div class="desc text-muted">${tweak.tooltip}</div>
+          <div class="desc text-muted" style="font-size:11.5px;margin-top:4px;">${tweak.tooltip}</div>
         </div>
-        <div class="actions" style="margin:0;">
+        <div class="actions" style="margin:0;gap:8px;">
           <button class="btn btn-primary btn-sm" data-apply="${idx}">${t('Latency_Apply', 'Aplicar')}</button>
           <button class="btn btn-secondary btn-sm" data-revert="${idx}">${t('Latency_Revert', 'Reverter')}</button>
         </div>

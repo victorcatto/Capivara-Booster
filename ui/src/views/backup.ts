@@ -30,8 +30,11 @@ export async function renderBackup(host: HTMLElement): Promise<void> {
     } else {
       list.innerHTML = backups.map((backup) => `
         <div class="list-row">
-          <span></span>
-          <div><div class="name">${backup.name} <span class="text-muted">${backup.category}</span></div><div class="desc">${backup.description}</div><div class="desc mono">${backup.created_at}</div></div>
+          <div style="flex:1;">
+            <div class="name">${backup.name} <span class="badge badge-reboot" style="margin-left:8px;font-size:10px;">${backup.category}</span></div>
+            <div class="desc">${backup.description}</div>
+            <div class="desc mono text-muted" style="font-size:11px;margin-top:2px;">${backup.created_at}</div>
+          </div>
           <button class="btn btn-secondary btn-sm" data-backup-id="${backup.id}">${t('Backup_Restore', 'Restaurar')}</button>
         </div>`).join('');
       list.querySelectorAll<HTMLButtonElement>('[data-backup-id]').forEach((button) => {

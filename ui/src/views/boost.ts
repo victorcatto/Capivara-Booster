@@ -30,9 +30,11 @@ export async function renderBoost(host: HTMLElement): Promise<void> {
       ? `<p class="text-muted">${t('Startup_Empty', 'Nenhum item de inicialização encontrado.')}</p>`
       : startup.map((s) => `
         <div class="list-row">
-          <span></span>
-          <div><div class="name">${s.name}</div><div class="desc mono">${s.path}</div><div class="desc text-muted">${s.location}</div></div>
-          <span></span>
+          <div style="flex:1;">
+            <div class="name">${s.name}</div>
+            <div class="desc mono" style="color:var(--text-secondary);">${s.path}</div>
+            <div class="desc text-muted" style="font-size:11px;margin-top:2px;">${s.location}</div>
+          </div>
         </div>`).join('');
   }
 

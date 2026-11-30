@@ -20,7 +20,7 @@ impl SpeedtestService {
 
     fn pick_attr(xml: &str, tag: &str, attr: &str) -> Option<String> {
         let needle = format!("<{tag}");
-        let mut search = xml;
+        let mut search = xml.as_str();
         while let Some(pos) = search.find(needle) {
             let seg = &search[pos..];
             let end = seg.find('>').unwrap_or(seg.len());
@@ -72,7 +72,7 @@ impl SpeedtestService {
         Some(rest[..qp].to_string())
     }
 
-    pub async fn run() -> Result<SpeedtestResult, String> {
+    pub async fn run(&self) -> Result<SpeedtestResult, String> {
         let client = reqwest::Client::builder()
             .user_agent("Mozilla/5.0 CapivaraBooster")
             .timeout(Duration::from_secs(40))

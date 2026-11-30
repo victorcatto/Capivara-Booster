@@ -14,6 +14,7 @@ pub mod registry;
 pub mod report;
 pub mod restore;
 pub mod server_status;
+pub mod speedtest;
 pub mod snapshot;
 pub mod system_boost;
 pub mod telemetry;

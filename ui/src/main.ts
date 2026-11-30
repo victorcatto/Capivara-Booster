@@ -8,6 +8,7 @@ import { renderDebloat } from './views/debloat';
 import { renderCleaner } from './views/cleaner';
 import { renderBoost } from './views/boost';
 import { renderLatency } from './views/latency';
+import { renderNetwork } from './views/network';
 import { renderGames } from './views/games';
 import { renderCs2 } from './views/cs2';
 import { renderPoe } from './views/poe';
@@ -22,6 +23,7 @@ const views: Record<string, ViewRenderer> = {
   cleaner: renderCleaner,
   boost: renderBoost,
   latency: renderLatency,
+  network: renderNetwork,
   games: renderGames,
   cs2: renderCs2,
   poe: renderPoe,

@@ -335,6 +335,11 @@ pub fn get_app_version() -> String {
 }
 
 #[tauri::command]
+pub async fn run_speedtest() -> Result<crate::services::speedtest::SpeedtestResult, String> {
+ crate::services::speedtest::SpeedtestService::new().run().await
+}
+
+#[tauri::command]
 pub async fn get_server_status(state: State<'_, AppState>) -> Result<Vec<crate::services::server_status::ServerStatus>, String> {
     let locale = state.i18n.lock().unwrap().current_language.clone();
     let north_america = !locale.starts_with("pt") && !locale.starts_with("es");

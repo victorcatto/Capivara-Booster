@@ -50,6 +50,7 @@ fn main() {
             commands::generate_full_report,
             commands::get_app_version,
  commands::get_server_status,
+ commands::run_speedtest,
             commands::get_live_telemetry,
             commands::purge_standby_list,
             commands::get_auth_state,

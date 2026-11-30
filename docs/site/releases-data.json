@@ -1,10 +1,10 @@
 [
   {
-    "tag": "v3.0.1",
-    "name": "Capivara Booster v3.0.1 (Rust Edition)",
+    "tag": "v3.0.2",
+    "name": "Capivara Booster v3.0.2 (Rust Edition)",
     "date": "2026-11-30",
-    "url": "https://github.com/victorcatto/Capivara-Booster/releases/tag/v3.0.1",
-    "installer": "https://github.com/victorcatto/Capivara-Booster/releases/download/v3.0.1/CapivaraBooster-Setup.exe",
+    "url": "https://github.com/victorcatto/Capivara-Booster/releases/tag/v3.0.2",
+    "installer": "https://github.com/victorcatto/Capivara-Booster/releases/download/v3.0.2/CapivaraBooster-Setup.exe",
     "notes": [
       "## Capivara Booster v3.0.0 (Major Release)\r",
       "### PT-BR\r",
@@ -20,11 +20,11 @@
     ]
   },
   {
-    "tag": "v3.0.0",
-    "name": "Capivara Booster v3.0.0 (Rust Edition)",
+    "tag": "v3.0.1",
+    "name": "Capivara Booster v3.0.1 (Rust Edition)",
     "date": "2026-11-30",
-    "url": "https://github.com/victorcatto/Capivara-Booster/releases/tag/v3.0.0",
-    "installer": "https://github.com/victorcatto/Capivara-Booster/releases/download/v3.0.0/CapivaraBooster-Setup.exe",
+    "url": "https://github.com/victorcatto/Capivara-Booster/releases/tag/v3.0.1",
+    "installer": "https://github.com/victorcatto/Capivara-Booster/releases/download/v3.0.1/CapivaraBooster-Setup.exe",
     "notes": [
       "## Capivara Booster v3.0.0 (Major Release)\r",
       "### PT-BR\r",

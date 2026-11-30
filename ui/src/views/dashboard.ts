@@ -178,7 +178,7 @@ async function refreshServers(): Promise<void> {
   const host = el<HTMLDivElement>('#servers-list');
   if (!host) return;
   try {
-    const list = await invoke<Array<{ game: string; region: string; status: string; ping_ms: number | null; quality: string; endpoint: string }>>('get_server_status');
+    const list = await invoke<Array<{ game: string; region: string; status: string; ping_ms: number | null; quality: string; endpoint: string }>>('get_server_status').catch(() => []);
     if (!list || list.length === 0) return;
     host.innerHTML = list.map((s) => {
       const ping = s.ping_ms == null ? t('Servers_NoPing', 'sem resposta') : `${s.ping_ms} ms`;

@@ -335,13 +335,13 @@ pub fn get_app_version() -> String {
 }
 
 #[tauri::command]
-pub async fn get_server_status(state: State<'_, AppState>) -> Vec<crate::services::server_status::ServerStatus> {
+pub async fn get_server_status(state: State<'_, AppState>) -> Result<Vec<crate::services::server_status::ServerStatus>, String> {
     let locale = state.i18n.lock().unwrap().current_language.clone();
     let mut out = Vec::new();
     out.push(crate::services::server_status::ServerStatusService::cs2_status(&locale).await);
     out.push(crate::services::server_status::ServerStatusService::riot_status("VALORANT", "br", "valorant.secure.dyn.riotcdn.net").await);
     out.push(crate::services::server_status::ServerStatusService::riot_status("League of Legends", "br1", "br1.api.riotgames.com").await);
-    out
+    Ok(out)
 }
 
 #[tauri::command]

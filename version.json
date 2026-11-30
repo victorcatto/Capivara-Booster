@@ -4,6 +4,6 @@
   "title": "Capivara Booster v2.5.0 - CS2 & PoE2 Pro Tuning + UI Overhaul",
   "changelog": "[EN-US]\n- CS2 competitive profile: Game Mode off, NVIDIA telemetry off, CEIP off, Copilot off, Visual Effects off, IRQ core 0 affinity, cs2_video.txt & launch options\n- PoE2: DLSS Quality preset, ReBAR/AutoHDR in UserGpuPreferences, 0.5ms timer & live boost\n- Refined dark cyberpunk UI: elevated cards, custom scrollbars, polished controls, aligned lists & responsive grid\n- Driver source pool with HTTP HEAD verification, cache scan button & parallel rayon scanning\n\n[PT-BR]\n- Perfil competitivo CS2: Game Mode off, telemetria NVIDIA off, CEIP, Copilot off, efeitos visuais off, afinidade IRQ sem core 0, cs2_video.txt e launch options\n- PoE2: preset DLSS Quality, ReBAR/AutoHDR no UserGpuPreferences, timer 0.5ms e boost ao vivo\n- Interface refinada: cards com elevação, scrollbars customizadas, controles polidos, listas alinhadas e grid responsivo\n- Pool de fontes de driver com verificação HTTP HEAD, botão Procurar cache e medição paralela rayon",
   "installerUrl": "https://github.com/victorcatto/Capivara-Booster/releases/download/v2.5.0/CapivaraBooster-Setup-v2.5.0.exe",
-  "sha256": "",
+  "sha256": "6A21DF4755437E5BA08C7CA2D4663A4D1A4814816CC3FACD2BD873FE858FA409",
   "mandatory": false
 }

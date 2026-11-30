@@ -290,10 +290,15 @@ body {
 .section h2 {
   font-family: var(--display);
   font-size: clamp(26px, 3vw, 38px);
+  line-height: 1.16;
   margin: 0 0 8px;
   letter-spacing: -0.01em;
+  max-width: 24ch;
+  text-wrap: balance;
 }
 .section-sub { color: var(--muted); margin: 0 0 28px; max-width: 72ch; }
+#jogos > h2, #download > h2 { max-width: 28ch; }
+#jogos > .section-sub, #download > .section-sub { max-width: 64ch; }
 
 .grid { display: grid; gap: 16px; }
 .grid-4 { grid-template-columns: repeat(4, 1fr); }
@@ -319,8 +324,9 @@ body {
 .card-icon img { width: 40px; height: 40px; border-radius: 10px; }
 .card-tag { font-size: 11px; color: var(--mint); }
 
-.game-list { list-style: none; margin: 0; padding: 12px 0 0; border-top: 1px dashed var(--border); font-size: 12px; color: var(--muted); }
+.game-list { list-style: none; margin: 0; padding: 12px 0 0; border-top: 1px dashed var(--border); font-size: 12px; color: var(--muted); word-break: break-word; overflow-wrap: anywhere; }
 .game-list li { padding: 2px 0; }
+.dl-hash { word-break: break-all; }
 
 .center { text-align: center; margin-top: 24px; }
 

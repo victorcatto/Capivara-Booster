@@ -8,6 +8,7 @@ pub struct SpeedtestResult {
     pub server_name: String,
     pub server_location: String,
     pub ping_ms: u32,
+    pub jitter_ms: u32,
     pub download_mbps: f64,
     pub upload_mbps: f64,
 }
@@ -99,6 +100,11 @@ impl SpeedtestService {
             tokio::time::sleep(Duration::from_millis(100)).await;
         }
         let ping_ms = if pings.is_empty() { 0 } else { pings.iter().sum::<u32>() / pings.len() as u32 };
+        let jitter_ms = if pings.len() < 2 { 0 } else {
+            let max = *pings.iter().max().unwrap();
+            let min = *pings.iter().min().unwrap();
+            max - min
+        };
 
         // 3. Download: baixa ~10MB.
         let dl_url = format!("{}?x={}&.jpg", server_url.trim_end_matches('/'), chrono_stamp());
@@ -119,6 +125,7 @@ impl SpeedtestService {
             server_name,
             server_location,
             ping_ms,
+            jitter_ms,
             download_mbps: (download_mbps * 10.0).round() / 10.0,
             upload_mbps: (upload_mbps * 10.0).round() / 10.0,
         })

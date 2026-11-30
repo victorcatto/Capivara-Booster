@@ -4,7 +4,7 @@ import { addLog, logCompletion, el } from '../shell';
 
 interface SpeedtestResult {
   server_name: string; server_location: string;
-  ping_ms: number; download_mbps: number; upload_mbps: number;
+  ping_ms: number; jitter_ms: number; download_mbps: number; upload_mbps: number;
 }
 
 export async function renderNetwork(host: HTMLElement): Promise<void> {
@@ -19,6 +19,7 @@ export async function renderNetwork(host: HTMLElement): Promise<void> {
       </div>
       <div id="speedtest-result" class="status-grid status-grid-3" style="margin-top:14px;">
         <div class="status-card"><h4>Ping</h4><strong id="st-ping" class="text-muted">-</strong></div>
+        <div class="status-card"><h4>Jitter</h4><strong id="st-jitter" class="text-muted">-</strong></div>
         <div class="status-card"><h4>Download</h4><strong id="st-down" class="text-muted">-</strong></div>
         <div class="status-card"><h4>Upload</h4><strong id="st-up" class="text-muted">-</strong></div>
       </div>
@@ -40,6 +41,7 @@ export async function renderNetwork(host: HTMLElement): Promise<void> {
       const r = await invoke<SpeedtestResult>('run_speedtest');
       const set = (id: string, v: string) => { const n = el<HTMLElement>(id); if (n) n.textContent = v; };
       set('#st-ping', `${r.ping_ms} ms`);
+      set('#st-jitter', `${r.jitter_ms} ms`);
       set('#st-down', `${r.download_mbps} Mbps`);
       set('#st-up', `${r.upload_mbps} Mbps`);
       set('#st-server', `${r.server_name} · ${r.server_location}`);

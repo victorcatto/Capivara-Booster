@@ -303,11 +303,11 @@ pub async fn apply_cs2_configs(state: State<'_, AppState>, refreshRate: u32) -> 
  let mut results = Vec::new();
  {
  let mut restore = state.restore.lock().unwrap();
- results.push(crate::services::cs2::Cs2Service::apply_video_config(&mut restore, &install.video_txt)?);
+ // v3.0.1: cs2_video.txt NÃO é mais alterado. Graficos/video ficam 100% com o usuario.
  results.push(crate::services::cs2::Cs2Service::apply_autoexec(&mut restore, &install.cfg_dir)?);
  results.push(crate::services::cs2::Cs2Service::apply_launch_options(&mut restore, &install.cfg_dir, refreshRate.max(60).min(360))?);
  }
- log(&state, &format!("[CS2 OK] Configs aplicadas: {}", results.len()));
+ log(&state, &format!("[CS2 OK] Configs aplicadas (video intacto): {}", results.len()));
  Ok(results)
 }
 
@@ -332,6 +332,16 @@ pub async fn generate_full_report(state: State<'_, AppState>) -> Result<String, 
 #[tauri::command]
 pub fn get_app_version() -> String {
  env!("CARGO_PKG_VERSION").to_string()
+}
+
+#[tauri::command]
+pub async fn get_server_status(state: State<'_, AppState>) -> Vec<crate::services::server_status::ServerStatus> {
+    let locale = state.i18n.lock().unwrap().current_language.clone();
+    let mut out = Vec::new();
+    out.push(crate::services::server_status::ServerStatusService::cs2_status(&locale).await);
+    out.push(crate::services::server_status::ServerStatusService::riot_status("VALORANT", "br", "valorant.secure.dyn.riotcdn.net").await);
+    out.push(crate::services::server_status::ServerStatusService::riot_status("League of Legends", "br1", "br1.api.riotgames.com").await);
+    out
 }
 
 #[tauri::command]

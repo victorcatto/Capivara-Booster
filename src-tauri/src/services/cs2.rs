@@ -5,7 +5,8 @@ use crate::services::registry::{HKCU, HKLM, RegistryService};
 use crate::services::restore::RestoreService;
 
 /// Módulo dedicado do Counter-Strike 2: registro, energia, timers,
-/// shaders, cs2_video.txt e launch options. Tudo com backup prévio.
+/// shaders e launch options. Tudo com backup prévio. Vídeo/gráficos do jogo
+/// nunca são alterados: ficam 100% com o jogador.
 
 pub struct Cs2Service;
 
@@ -228,52 +229,14 @@ Write-Output 'PWR_OK'
         Ok(status)
     }
 
-    /// cs2_video.txt com backup e preset competitivo.
+    /// v3.0.1: video/graficos do CS2 NUNCA sao alterados.
+    /// cs2_video.txt fica 100% com o usuario. Mantido apenas backup do arquivo
+    /// caso exista snapshot legado da v2.5.0 a restaurar pelo painel de Backup.
     pub fn apply_video_config(restore: &mut RestoreService, video_txt: &str) -> Result<String, String> {
-        if !Path::new(video_txt).exists() { return Err("cs2_video.txt não encontrado; abra o CS2 uma vez para gerá-lo".into()); }
-        restore.backup_file(video_txt, "cs2", "cs2_video.txt original antes do preset competitivo")?;
-
-        let preset = r#"
-"config"
-{
-	"setting.defaultres"		"1920"
-	"setting.defaultresheight"		"1080"
-	"setting.fullscreen"		"1"
-	"setting.nowindowborder"		"0"
-	"setting.vsync"		"0"
-	"setting.refreshrate_denominator"		"1"
-	"setting.refreshrate_numerator"		"240"
-	"Setting.FullScreen.LaptopSavings"		"0"
-	"setting.cpu_level_1"		"0"
-	"setting.gpu_mem_level"		"0"
-	"setting.mem_level"		"0"
-	"setting.gpu_level"		"0"
-	"setting.mat_aaquality"		"1"
-	"setting.mat_antialias"		"2"
-	"setting.dvs_enable"		"0"
-	"setting.dvs_gpuframetime_min"		"15000"
-	"setting.dvs_gpuframetime"		"16000"
-	"setting.dvs_scale_min"		"0.400000"
-	"setting.dvs_scale"		"0.800000"
-	"setting.low_latency"		"1"
-	"setting.fsr_enable"		"0"
-	"setting.r_lowend_specular"		"0"
-	"setting.r_aoprocedural"		"0"
-	"setting.r_aoprocedural_strength"		"0.5"
-	"setting.r_gpasteamplify"		"1"
-	"setting.dynamic_shadows_tweak"		"1"
-	"setting.r_texturefilteringquality"		"2"
-	"setting.r_particle_dlss_force_off"		"1"
-	"setting.r_imgui_120hz"		"0"
-	"setting.boost_player_contrast"		"1"
-	"setting.player_silhouette_thickness"		"0.6"
-	"setting.player_silhouette_opacity"		"0.8"
-	"setting.hdr"		"-1"
-	"setting.jitter_shadows"		"0"
-}
-"#;
-        std::fs::write(video_txt, preset).map_err(|e| format!("falha ao escrever cs2_video.txt: {e}"))?;
-        Ok(video_txt.to_string())
+        if Path::new(video_txt).exists() {
+            restore.backup_file(video_txt, "cs2", "backup de seguranca do cs2_video.txt (nenhuma mudanca aplicada)")?;
+        }
+        Ok("video intacto".into())
     }
 
     /// Launch options seguras no localconfig.vdf (com backup) e aviso de Steam fechada.

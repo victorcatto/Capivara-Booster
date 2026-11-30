@@ -49,6 +49,7 @@ fn main() {
             commands::clear_cs2_caches,
             commands::generate_full_report,
             commands::get_app_version,
+ commands::get_server_status,
             commands::get_live_telemetry,
             commands::purge_standby_list,
             commands::get_auth_state,

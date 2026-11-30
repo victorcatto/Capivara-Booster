@@ -4,6 +4,7 @@ use std::path::PathBuf;
 use tokio::io::AsyncWriteExt;
 
 const VERSION_MANIFEST_URL: &str = "https://raw.githubusercontent.com/victorcatto/Capivara-Booster/main/version.json";
+const FALLBACK_MANIFEST_URL: &str = "https://github.com/victorcatto/Capivara-Booster/releases/latest/download/version.json";
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct VersionManifest {
@@ -39,7 +40,12 @@ impl UpdateService {
             .user_agent("CapivaraBooster-Rust/2.0")
             .timeout(std::time::Duration::from_secs(15))
             .build().map_err(|e| e.to_string())?;
-        let response = client.get(VERSION_MANIFEST_URL).send().await.map_err(|e| e.to_string())?;
+        // Manifesto com fallback: raw.githubusercontent -> API da release latest do GitHub.
+        // Motivo: raw pode atrasar o cache ou falhar; a API sempre aponta para a release publicada.
+        let response = match client.get(VERSION_MANIFEST_URL).send().await {
+            Ok(r) if r.status().is_success() => r,
+            _ => client.get(FALLBACK_MANIFEST_URL).send().await.map_err(|e| e.to_string())?,
+        };
         if !response.status().is_success() { return Err(format!("manifesto de atualização retornou HTTP {}", response.status())); }
         let manifest: VersionManifest = response.json().await.map_err(|e| e.to_string())?;
         if parse_semver(&manifest.version) > parse_semver(current_version) { Ok(Some(manifest)) } else { Ok(None) }

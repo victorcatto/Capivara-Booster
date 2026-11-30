@@ -2,7 +2,28 @@ import { invoke } from '../tauri';
 import { t } from '../i18n';
 import { addLog, el } from '../shell';
 
-interface BackupRecord { id: string; name: string; category: string; original_path: string; backup_path: string; description: string; created_at: string; }
+interface BackupRecord {
+  id?: string; name?: string; category?: string; original_path?: string;
+  backup_path?: string; description?: string; created_at?: string;
+}
+
+const SCOPE: Record<string, string> = {
+  cs2: 'CS2', lol: 'League of Legends', valorant: 'VALORANT', poe: 'PoE 2',
+  system: 'Sistema', registry: 'Registro', low_latency: 'Baixa Latência'
+};
+
+function fmtDate(raw?: string): string {
+  if (!raw) return t('Backup_Date_Unknown', 'data desconhecida');
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return raw;
+  return d.toLocaleString(t('Locale', 'pt-BR'));
+}
+
+function scopeLabel(cat?: string): string {
+  if (!cat) return t('Backup_Scope_Unknown', 'escopo desconhecido');
+  const key = cat.toLowerCase();
+  return SCOPE[key] || cat;
+}
 
 export async function renderBackup(host: HTMLElement): Promise<void> {
   host.innerHTML = `
@@ -23,28 +44,42 @@ export async function renderBackup(host: HTMLElement): Promise<void> {
       <div id="backup-list"></div>
     </div>`;
 
-  const backups = await invoke<BackupRecord[]>('get_backups');
+  let backups: BackupRecord[] = [];
+  try { backups = await invoke<BackupRecord[]>('get_backups'); } catch (e) { addLog('⚠️ ' + String(e)); }
   const list = el<HTMLDivElement>('#backup-list');
   if (list) {
-    if (backups.length === 0) {
+    if (!backups || backups.length === 0) {
       list.innerHTML = `<p class="text-muted">${t('Backup_Empty', 'Nenhum backup criado ainda nesta máquina.')}</p>`;
     } else {
-      list.innerHTML = backups.map((backup) => `
+      list.innerHTML = backups.map((backup) => {
+        const id = backup.id || '';
+        const name = backup.name || t('Backup_Unnamed', 'Backup sem nome');
+        const scope = scopeLabel(backup.category);
+        const desc = backup.description || t('Backup_NoDesc', 'sem descrição');
+        const date = fmtDate(backup.created_at);
+        return `
         <div class="list-row">
           <div style="flex:1;">
-            <div class="name">${backup.name} <span class="badge badge-reboot" style="margin-left:8px;font-size:10px;">${backup.category}</span></div>
-            <div class="desc">${backup.description}</div>
-            <div class="desc mono text-muted" style="font-size:11px;margin-top:2px;">${backup.created_at}</div>
+            <div class="name">${name} <span class="badge badge-reboot" style="margin-left:8px;font-size:10px;">${scope}</span></div>
+            <div class="desc">${desc}</div>
+            <div class="desc mono text-muted" style="font-size:11px;margin-top:2px;">${date} · ${backup.original_path || ''}</div>
           </div>
-          <button class="btn btn-secondary btn-sm" data-backup-id="${backup.id}">${t('Backup_Restore', 'Restaurar')}</button>
-        </div>`).join('');
+          <button class="btn btn-secondary btn-sm" data-backup-id="${id}" ${id ? '' : 'disabled'}>${t('Backup_Restore', 'Restaurar')}</button>
+        </div>`;
+      }).join('');
       list.querySelectorAll<HTMLButtonElement>('[data-backup-id]').forEach((button) => {
         button.addEventListener('click', async () => {
+          const id = button.dataset.backupId || '';
+          button.disabled = true;
+          button.textContent = t('Backup_Restoring', 'Restaurando...');
           try {
-            await invoke('restore_backup', { backupId: button.dataset.backupId });
-            addLog(`✅ ${t('Backup_Restored', 'Backup restaurado')}: ${button.dataset.backupId}`);
+            await invoke('restore_backup', { backupId: id });
+            addLog(`✅ ${t('Backup_Restored', 'Backup restaurado')}: ${id}`);
+            button.textContent = t('Backup_Restored', 'Restaurado');
           } catch (error) {
             addLog(`❌ ${String(error)}`);
+            button.disabled = false;
+            button.textContent = t('Backup_Restore', 'Restaurar');
           }
         });
       });

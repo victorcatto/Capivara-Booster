@@ -13,6 +13,7 @@ pub mod process_executor;
 pub mod registry;
 pub mod report;
 pub mod restore;
+pub mod server_status;
 pub mod snapshot;
 pub mod system_boost;
 pub mod telemetry;

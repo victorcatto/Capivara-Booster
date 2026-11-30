@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "PascalCase")]
+#[serde(rename_all = "snake_case")]
 pub struct RegistryValueBackup {
     pub registry_hive: String,
     pub sub_key: String,
@@ -14,7 +14,7 @@ pub struct RegistryValueBackup {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(rename_all = "PascalCase")]
+#[serde(rename_all = "snake_case")]
 pub struct BackupRecord {
     pub id: String,
     pub name: String,

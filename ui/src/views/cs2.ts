@@ -37,15 +37,28 @@ export async function renderCs2(host: HTMLElement): Promise<void> {
       <div class="status-card"><h4>${t('Cs2_Cfg', 'Pasta de configs')}</h4><strong class="mono" style="font-size:12px;">${install.cfg_dir || '—'}</strong><small class="mono">${install.video_txt ? 'cs2_video.txt OK' : 'cs2_video.txt ausente'}</small></div>
     </div>
 
-    <div class="hero">
+      <div class="hero">
       <h2>${t('Cs2_Profile_Title', 'Perfil competitivo (1 clique)')}</h2>
       <p class="subtitle">${t('Cs2_Profile_Desc', 'Mouse sem aceleração, MMCSS no topo, tela cheia exclusiva, Game DVR off, GPU alta, prioridade de processo, energia, HPET, Nagle e timer 0,5 ms.')}</p>
       <div class="actions">
         <button class="btn btn-primary" id="btn-cs2-profile" ${install.found ? '' : 'disabled'}>${t('Cs2_ApplyProfile', 'Aplicar perfil completo')}</button>
-        <button class="btn btn-secondary" id="btn-cs2-configs" ${install.cfg_dir ? '' : 'disabled'}>${t('Cs2_ApplyConfigs', 'Aplicar configs do jogo')}</button>
+        <button class="btn btn-secondary" id="btn-cs2-configs" ${install.cfg_dir ? '' : 'disabled'}>${t('Cs2_ApplyConfigs', 'Aplicar autoexec e launch options')}</button>
         <button class="btn btn-secondary" id="btn-cs2-cache" ${install.found ? '' : 'disabled'}>${t('Cs2_ClearCache', 'Limpar shader cache')}</button>
       </div>
-      <p class="hint">${t('Cs2_SteamClosed_Note', 'Feche a Steam antes de aplicar as configs: o jogo sobrescreve os arquivos ao encerrar.')}</p>
+      <p class="hint">${t('Cs2_Video_Intact', 'Suas configurações de vídeo/gráficos dentro do CS2 não são alteradas: ficam 100% com você.')}</p>
+      <p class="hint">${t('Cs2_SteamClosed_Note', 'Feche a Steam antes de aplicar autoexec/launch: o jogo sobrescreve os arquivos ao encerrar.')}</p>
+    </div>
+
+    <div class="card section">
+      <h3>${t('Cs2_What_Header', 'O que esta otimização faz')}</h3>
+      <ul class="text-muted">
+        <li>${t('Cs2_What_Input', 'Menor input lag: curva de mouse 1:1, Game DVR off, tela cheia exclusiva e prioridade de processo cs2.exe.')}</li>
+        <li>${t('Cs2_What_Frametime', 'Frametime estável: MMCSS no topo, energia Desempenho Máximo, HPET/Dynamic Tick e timer 0,5 ms.')}</li>
+        <li>${t('Cs2_What_Render', 'Resposta de render: GPU de alto desempenho, Intel/Akamai e driver, filas de mouse/teclado e USB sem suspensão.')}</li>
+        <li>${t('Cs2_What_Network', 'Latência de pacotes: Nagle off e TCPNoDelay para rede mais responsiva.')}</li>
+        <li>${t('Cs2_What_AntiCheat', 'Anti-cheat intacto: VAC/FACEIT/GC e Vanguard preservados. Nunca desativa antivírus.')}</li>
+        <li>${t('Cs2_What_Video', 'Vídeo/gráficos do CS2 intactos: resolução, sombras e texturas são 100% sua escolha.')}</li>
+      </ul>
     </div>
 
     <div class="card section">
@@ -83,7 +96,7 @@ export async function renderCs2(host: HTMLElement): Promise<void> {
       const rate = Number((navigator as unknown as { devicePixelRatio: number }).devicePixelRatio) > 0 ? 240 : 240;
       const results: string[] = await invoke('apply_cs2_configs', { refreshRate: rate });
       results.forEach((r) => addLog(`✅ ${r}`));
-      logCompletion(t('Cs2_Configs_Done', 'cs2_video.txt, autoexec.cfg e launch options aplicados'));
+      logCompletion(t('Cs2_Configs_Done', 'autoexec.cfg e launch options aplicados (cs2_video.txt intacto)'));
     } catch (err) {
       addLog('❌ ' + String(err));
     } finally {

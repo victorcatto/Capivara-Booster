@@ -26,6 +26,19 @@ export async function renderDashboard(host: HTMLElement): Promise<void> {
       <div class="status-card"><h4>${t('Dash_Games_Card', 'Esports Suite')}</h4><strong id="games-summary">—</strong><small>CS2 / Valorant / LoL / PoE</small></div>
     </div>
 
+    <div class="card" style="margin-top:18px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <h3>🌐 ${t('Servers_Title', 'Status dos Servidores & Ping')}</h3>
+        <button class="btn btn-secondary btn-sm" id="btn-refresh-servers">${t('Servers_Refresh', 'Atualizar ping')}</button>
+      </div>
+      <p class="subtitle" style="margin-bottom:12px;">${t('Servers_Sub', 'Latência real da sua máquina até os servidores regionais de CS2, VALORANT e LoL.')}</p>
+      <div id="servers-list" class="status-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+        <div class="status-card"><h4>Counter-Strike 2</h4><strong class="text-muted">—</strong></div>
+        <div class="status-card"><h4>VALORANT</h4><strong class="text-muted">—</strong></div>
+        <div class="status-card"><h4>League of Legends</h4><strong class="text-muted">—</strong></div>
+      </div>
+    </div>
+
     <div class="hero">
       <h2>${t('Dashboard_QuickBoost_Title', 'Aceleração Mestra em 1 Clique')}</h2>
       <p class="subtitle">${t('Dashboard_QuickBoost_Desc', 'Cria ponto de restauração, ativa Desempenho Máximo, otimiza rede e limpa caches.')}</p>
@@ -156,4 +169,28 @@ export async function renderDashboard(host: HTMLElement): Promise<void> {
       addLog(`↩️ ${n} ${t('Registry_Reverted', 'valores de registro restaurados')}`);
     } catch (err) { addLog('❌ ' + String(err)); }
   });
+
+  el<HTMLButtonElement>('#btn-refresh-servers')?.addEventListener('click', () => refreshServers());
+  refreshServers();
+}
+
+async function refreshServers(): Promise<void> {
+  const host = el<HTMLDivElement>('#servers-list');
+  if (!host) return;
+  try {
+    const list = await invoke<Array<{ game: string; region: string; status: string; ping_ms: number | null; quality: string; endpoint: string }>>('get_server_status');
+    if (!list || list.length === 0) return;
+    host.innerHTML = list.map((s) => {
+      const ping = s.ping_ms == null ? t('Servers_NoPing', 'sem resposta') : `${s.ping_ms} ms`;
+      const q = s.quality || '';
+      const color = q === 'Excelente' ? '#00E599' : q === 'Estavel' ? '#00D1FF' : q === 'Instavel' ? '#FFC857' : q === 'Ruim' ? '#FF6B6B' : 'var(--text-muted)';
+      return `<div class="status-card" style="border-color:${color}55;">
+        <h4>${s.game}</h4>
+        <strong style="color:${color};">${ping}</strong>
+        <small style="display:block;color:${color};font-weight:700;">${q}</small>
+        <small class="text-muted">${s.status} · ${s.region}</small>
+        <small class="text-muted mono">${s.endpoint}</small>
+      </div>`;
+    }).join('');
+  } catch (e) { addLog('⚠️ ' + String(e)); }
 }

@@ -1,6 +1,7 @@
 ﻿# Tarefas Finalizadas
 
 ## 2026-12-01
+- v3.0.5 publicada: console mostra link clicável para a versão nova, além do popup de atualização; build e CI Rust verdes.
 - v3.0.4 publicada: botões Quick Boost e CS2 sempre visíveis em janelas compactas, painel de ping compacto, navegação mobile, speedtest endurecido (falha clara sem TCP, jitter médio, download de 10 MB exato, status HTTP no upload) e página de Rede com nota de ping TCP; backend Rust validado apenas por CI.
 
 ## 2026-11-30

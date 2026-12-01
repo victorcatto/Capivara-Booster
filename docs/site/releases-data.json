@@ -1,5 +1,29 @@
 [
   {
+    "tag": "v3.0.4",
+    "name": "Capivara Booster v3.0.4 (Rust Edition)",
+    "date": "2026-12-01",
+    "url": "https://github.com/victorcatto/Capivara-Booster/releases/tag/v3.0.4",
+    "installer": "https://github.com/victorcatto/Capivara-Booster/releases/download/v3.0.4/CapivaraBooster-Setup.exe",
+    "notes": [
+      "# Capivara Booster v3.0.4\r",
+      "## PT-BR\r",
+      "- Corrige a visibilidade dos botões do Quick Boost e do CS2 em janelas compactas, mantendo os controles sempre acessíveis.\r",
+      "- Reorganiza o painel de ping para uma faixa compacta com chips por jogo, sem overflow horizontal.\r",
+      "- Adiciona navegação lateral mobile com botão de menu, backdrop e fechamento por Escape.\r",
+      "- Reforça o speedtest: falha claramente quando o TCP não responde, calcula jitter pela média das diferenças entre amostras, exige exatamente 10 MB no download e confirma o status HTTP no upload.\r",
+      "- Protege a página do CS2 contra resposta nula do backend e exibe N/A nos cards quando a telemetria não estiver disponível.\r",
+      "- Esclarece na página de Rede que o ping medido é TCP até o Cloudflare Anycast, não o ping do servidor do jogo.\r",
+      "## EN-US\r",
+      "- Fixes Quick Boost and CS2 button visibility in compact windows, keeping controls always accessible.\r",
+      "- Reorganizes the ping panel into a compact chip strip with no horizontal overflow.\r",
+      "- Adds mobile sidebar navigation with a menu button, backdrop, and Escape-to-close.\r",
+      "- Hardens the speedtest: fails clearly when TCP does not respond, computes jitter as the mean of neighboring sample differences, requires exactly 10 MB on download, and confirms the HTTP status on upload.\r",
+      "- Protects the CS2 page against a null backend response and shows N/A on cards when telemetry is unavailable.\r",
+      "- Clarifies on the Network page that the measured ping is TCP to Cloudflare Anycast, not game-server ping.\r"
+    ]
+  },
+  {
     "tag": "v3.0.3",
     "name": "Capivara Booster v3.0.3 (Rust Edition)",
     "date": "2026-12-01",
@@ -17,26 +41,6 @@
       "- Fixes the Network tab label, including when a packaged translation is missing.\r",
       "- Hardens the updater with manifest validation, an official HTTPS URL, required SHA-256 verification, size limits, temporary downloads, and recoverable errors.\r",
       "- Publishes the release and installer before updating the manifest served from the main branch.\r"
-    ]
-  },
-  {
-    "tag": "v3.0.2",
-    "name": "Capivara Booster v3.0.2 (Rust Edition)",
-    "date": "2026-11-30",
-    "url": "https://github.com/victorcatto/Capivara-Booster/releases/tag/v3.0.2",
-    "installer": "https://github.com/victorcatto/Capivara-Booster/releases/download/v3.0.2/CapivaraBooster-Setup.exe",
-    "notes": [
-      "## Capivara Booster v3.0.0 (Major Release)\r",
-      "### PT-BR\r",
-      "- **Rollback Transacional (`v3.0.0`):** Snapshot automático em `snapshots/v3_pre_apply.json` (incluindo plano de energia original) e botão **Restaurar Padrão (v3.0.0)** para reverter chaves de registro, arquivos `.ini`/`.cfg`, plano de energia e limpar resquícios legados da v2.5.0.\r",
-      "- **Detecção Dinâmica de Hardware:** Topologia completa de CPU (núcleos físicos/lógicos, SMT, detecção híbrida P-Cores/E-Cores), arquitetura e VRAM da GPU (NVIDIA Pascal/Turing/Ampere/Ada/Blackwell, AMD RDNA, Intel Arc) e tipo de disco (`NVMe` / `SSD` / `HDD`).\r",
-      "- **Módulo League of Legends Refatorado:** Detecção multi-origem em cascata (metadados YAML/JSON da Riot, registro Uninstall, `RiotClientInstalls.json` e varredura de drives), diferenciação entre `LeagueClientUx.exe` e `Game\\League of Legends.exe`, prioridade exclusiva no executável da partida, preservação total do **Riot Vanguard (`vgc` / `vgk.sys`)** e otimização de `Config\\game.cfg`.\r",
-      "- **Counter-Strike 2 (Source 2):** Plano *Ultimate Performance* com `CPMINCORES=100` e `PROCTHROTTLEMIN=100` em AC/Desktop, `NtSetTimerResolution` nativo via FFI (`ntdll.dll`) sem overhead de PowerShell e compatibilidade estrita com VAC / FACEIT / Gamers Club.\r",
-      "### EN-US\r",
-      "- **Transactional Rollback (`v3.0.0`):** Automatic pre-apply snapshot in `snapshots/v3_pre_apply.json` (including active power plan GUID) plus **Restore Defaults (v3.0.0)** to revert registry keys, `.ini`/`.cfg` files, power scheme and clean up legacy v2.5.0 remnants.\r",
-      "- **Dynamic Hardware Detection:** Full CPU topology (physical/logical cores, SMT, hybrid P/E-Core detection), GPU architecture & VRAM, and storage type (`NVMe` / `SSD` / `HDD`).\r",
-      "- **League of Legends Overhaul:** Multi-source cascade detection (Riot YAML/JSON metadata, Uninstall registry, `RiotClientInstalls.json`, drive scan), strict separation of `LeagueClientUx.exe` vs `Game\\League of Legends.exe`, exclusive match-binary priority, strict **Riot Vanguard (`vgc` / `vgk.sys`)** preservation, and `Config\\game.cfg` optimization.\r",
-      "- **Counter-Strike 2 (Source 2):** *Ultimate Performance* with `CPMINCORES=100` and `PROCTHROTTLEMIN=100` on AC/Desktop, native `ntdll!NtSetTimerResolution` FFI (0.5ms) without PowerShell overhead, and full VAC / FACEIT / Gamers Club compatibility.\r"
     ]
   }
 ]

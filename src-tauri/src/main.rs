@@ -69,6 +69,7 @@ fn main() {
             commands::remove_bloatware,
             commands::get_installed_bloatware,
             commands::restore_bloatware,
+            commands::rollback_bloatware,
             commands::disable_telemetry,
             commands::detect_game,
             commands::optimize_game,

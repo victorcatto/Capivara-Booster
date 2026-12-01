@@ -51,8 +51,11 @@ pub struct BloatwareItem {
     pub category: String,
     pub is_selected: bool,
     pub is_removed: bool,
+    #[serde(default = "default_bloatware_level")]
     pub level: String,
 }
+
+fn default_bloatware_level() -> String { "safe".into() }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct StartupItem {

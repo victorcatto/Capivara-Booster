@@ -68,16 +68,19 @@ $installed -join '|'
         let script = format!(
             r#"$ErrorActionPreference = 'Stop'
 $pkg = Get-AppxPackage -Name "*{safe}*" -AllUsers -ErrorAction SilentlyContinue | Select-Object -First 1
-if (-not $pkg) {{
-  $prov = Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue | Where-Object {{ $_.Name -like "*{safe}*" }} | Select-Object -First 1
-  if ($prov) {{ Add-AppxPackage -Register -DisableDevelopmentMode ($prov.InstallLocation + "\AppxManifest.xml") -ErrorAction SilentlyContinue }}
+if ($pkg -and $pkg.InstallLocation -and (Test-Path (Join-Path $pkg.InstallLocation 'AppxManifest.xml'))) {{
+  Add-AppxPackage -Register -DisableDevelopmentMode (Join-Path $pkg.InstallLocation 'AppxManifest.xml') -ErrorAction Stop
+  Write-Output 'RESTORE_DONE'
 }} else {{
-  Add-AppxPackage -Register -DisableDevelopmentMode ($pkg.InstallLocation + "\AppxManifest.xml") -ErrorAction SilentlyContinue
+  $prov = Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Where-Object {{ $_.DisplayName -like "*{safe}*" }} | Select-Object -First 1
+  if ($prov) {{
+    Add-AppxPackage -Register -DisableDevelopmentMode (Join-Path $prov.InstallLocation 'AppxManifest.xml') -ErrorAction Stop
+    Write-Output 'RESTORE_DONE'
+  }} else {{ Write-Error 'O pacote não está disponível localmente para restauração'; exit 1 }}
 }}
-Write-Output 'RESTORE_DONE'
 "#);
         let result = executor.execute_powershell(&script).await;
-        Ok(result.stdout.contains("RESTORE_DONE"))
+        Ok(result.exit_code == 0 && result.stdout.contains("RESTORE_DONE"))
     }
 
     pub async fn disable_scheduled_telemetry_tasks(&self) -> Result<bool, String> {

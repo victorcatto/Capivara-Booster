@@ -512,6 +512,9 @@ pub async fn remove_bloatware(state: State<'_, AppState>, items: Vec<String>) ->
      (r"C:\Riot Games\VALORANT", "Valorant"),
      (r"C:\Riot Games\League of Legends", "League of Legends"),
      (r"C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive", "Counter-Strike 2"),
+     (r"C:\Program Files\Steam\steamapps\common\Counter-Strike Global Offensive", "Counter-Strike 2"),
+     (r"D:\Riot Games\VALORANT", "Valorant"),
+     (r"D:\Steam\steamapps\common\Counter-Strike Global Offensive", "Counter-Strike 2"),
    ];
    for (path, name) in game_paths {
      if std::path::Path::new(path).exists() {
@@ -519,9 +522,10 @@ pub async fn remove_bloatware(state: State<'_, AppState>, items: Vec<String>) ->
      }
    }
  }
- // Snapshot antes da remoção para permitir rollback.
- let snapshot_path = std::env::temp_dir().join("bloatware_snapshot.json");
- let _ = std::fs::write(snapshot_path, serde_json::to_string(&items).unwrap_or_default());
+ // Snapshot antes da remoção para permitir rollback. Falha se serialização falhar.
+ let snapshot_path = std::env::temp_dir().join(format!("bloatware_snapshot_{}.json", chrono::Utc::now().timestamp()));
+ let serialized = serde_json::to_string(&items).map_err(|e| format!("falha ao serializar snapshot: {}", e))?;
+ std::fs::write(&snapshot_path, serialized).map_err(|e| format!("falha ao gravar snapshot: {}", e))?;
  let safe_patterns = items.iter().map(|p| powershell_single_quote(p)).collect::<Vec<_>>();
  let patterns = safe_patterns.join("','");
  let script = format!(
@@ -551,6 +555,29 @@ pub async fn restore_bloatware(state: State<'_, AppState>, pattern: String) -> R
  let ok = crate::services::debloat::DebloatService::new().restore_package(&executor, &pattern).await?;
  log(&state, &format!("[Debloat] Restore de {pattern}: {}", if ok { "executado" } else { "falhou" }));
  Ok(ok)
+}
+
+#[tauri::command]
+pub async fn rollback_bloatware(state: State<'_, AppState>) -> Result<u32, String> {
+ require_auth(&state)?;
+ let dir = std::env::temp_dir();
+ let mut snapshots = std::fs::read_dir(&dir).map_err(|e| format!("falha ao listar snapshots: {e}"))?
+     .filter_map(Result::ok)
+     .map(|entry| entry.path())
+     .filter(|path| path.file_name().and_then(|n| n.to_str()).map(|n| n.starts_with("bloatware_snapshot_") && n.ends_with(".json")).unwrap_or(false))
+     .collect::<Vec<_>>();
+ snapshots.sort();
+ let snapshot = snapshots.pop().ok_or_else(|| "nenhum snapshot de Debloat foi encontrado".to_string())?;
+ let contents = std::fs::read_to_string(&snapshot).map_err(|e| format!("falha ao ler snapshot: {e}"))?;
+ let packages: Vec<String> = serde_json::from_str(&contents).map_err(|e| format!("snapshot inválido: {e}"))?;
+ let executor = ProcessExecutor;
+ let mut restored = 0;
+ for pattern in packages {
+     if crate::services::debloat::DebloatService::new().restore_package(&executor, &pattern).await? { restored += 1; }
+ }
+ std::fs::remove_file(snapshot).map_err(|e| format!("pacotes restaurados, mas falha ao remover snapshot: {e}"))?;
+ log(&state, &format!("[Debloat] Rollback restaurou {restored} pacotes"));
+ Ok(restored)
 }
 
 #[tauri::command]

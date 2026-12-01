@@ -27,6 +27,7 @@ export async function renderDebloat(host: HTMLElement): Promise<void> {
           <button class="btn btn-secondary btn-sm" id="btn-select-all">${t('Cleaner_SelectAll', 'Selecionar tudo')}</button>
           <button class="btn btn-secondary btn-sm" id="btn-deselect-all">${t('Cleaner_DeselectAll', 'Desmarcar tudo')}</button>
           <button class="btn btn-primary btn-sm" id="btn-remove">${t('Debloat_Remove_Selected', 'Remover selecionados')}</button>
+          <button class="btn btn-secondary btn-sm" id="btn-rollback">${t('Debloat_Rollback', 'Rollback (última remoção)')}</button>
         </div>
       </div>
       <div id="bloat-summary" class="drv-summary" style="display:none;"></div>
@@ -71,7 +72,7 @@ export async function renderDebloat(host: HTMLElement): Promise<void> {
         <td><input type="checkbox" class="bloat-check" data-idx="${idx}" ${item.is_selected && !item.is_removed ? 'checked' : ''} ${item.is_removed ? 'disabled' : ''} /></td>
         <td class="drv-name" title="${item.package_pattern}">${item.name}</td>
         <td class="text-muted" style="max-width:340px;">${item.description}</td>
-        <td><span class="drv-chip ${item.level === 'safe' ? 'drv-ok' : 'drv-warn'}">${item.level === 'safe' ? t('Debloat_Safe', 'Seguro') : t('Debloat_Advanced', 'Avançado')}</span></td>
+        <td><span class="drv-chip ${item.level === 'safe' ? 'drv-ok' : item.level === 'advanced' ? 'drv-warn' : 'drv-mute'}">${item.level === 'safe' ? t('Debloat_Safe', 'Seguro') : item.level === 'advanced' ? t('Debloat_Advanced', 'Avançado') : t('Debloat_Unknown', 'Desconhecido')}</span></td>
         <td><span class="drv-status ${item.is_removed ? 'drv-ok' : 'drv-mute'}">${item.is_removed ? t('Bloat_Removed', 'removidos') : t('Bloat_Installed', 'Instalado')}</span></td>
         <td class="drv-action">${item.is_removed
           ? `<button class="btn btn-secondary btn-sm btn-bloat-restore" data-pattern="${item.package_pattern}">${t('Bloat_Restore', 'Restaurar')}</button>`
@@ -107,7 +108,7 @@ export async function renderDebloat(host: HTMLElement): Promise<void> {
     renderRows();
   });
   el<HTMLButtonElement>('#btn-select-recommended')?.addEventListener('click', () => {
-    items.forEach((i) => { i.is_selected = i.is_selected && !i.is_removed ? true : false; });
+    items.forEach((i) => { i.is_selected = i.level === 'safe' && !i.is_removed; });
     renderRows();
   });
 
@@ -123,6 +124,21 @@ export async function renderDebloat(host: HTMLElement): Promise<void> {
       await markRealState();
       addLog(`✅ ${removed} ${t('Packages_Removed', 'pacotes removidos')}`);
       logCompletion(t('Debloat_Finished', 'Remoção concluída'));
+      renderRows();
+    } catch (err) {
+      addLog('❌ ' + String(err));
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  el<HTMLButtonElement>('#btn-rollback')?.addEventListener('click', async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    btn.disabled = true;
+    try {
+      const restored = await invoke<number>('rollback_bloatware');
+      addLog(`✅ ${t('Debloat_Rollback_Done', 'Pacotes restaurados')}: ${restored}`);
+      await markRealState();
       renderRows();
     } catch (err) {
       addLog('❌ ' + String(err));

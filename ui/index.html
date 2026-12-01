@@ -17,7 +17,7 @@
           <div class="brand-version" data-app-version>v3.0.0 Rust Edition</div>
         </div>
       </div>
-      <nav class="nav-list">
+      <nav class="nav-list" id="app-navigation">
         <button class="nav-item active" data-view="dashboard"><img class="nav-ico" src="/icon-sistema.png" alt="" /> <span data-i18n="Nav_Dashboard">Painel Geral</span></button>
         <button class="nav-item" data-view="debloat"><img class="nav-ico" src="/icon-limpeza.png" alt="" /> <span data-i18n="Nav_Debloat">Remover Bloatware</span></button>
         <button class="nav-item" data-view="cleaner"><img class="nav-ico" src="/icon-limpeza.png" alt="" /> <span data-i18n="Nav_Cleaner">Limpar Cache</span></button>
@@ -41,8 +41,10 @@
         </div>
       </div>
     </aside>
+    <button class="mobile-nav-backdrop" id="mobile-nav-backdrop" type="button" aria-label="Fechar menu"></button>
     <main class="app-main">
       <div class="topbar">
+        <button class="mobile-nav-toggle" id="mobile-nav-toggle" type="button" aria-label="Abrir navegação" aria-expanded="false" aria-controls="app-navigation">☰</button>
         <span class="topbar-subtitle" data-i18n="App_Subtitle">Otimizador de Sistema e Performance Esports</span>
         <span class="topbar-spacer"></span>
         <div class="lang-switch">

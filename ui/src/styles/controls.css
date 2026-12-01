@@ -248,6 +248,39 @@
   border: 1px solid rgba(0, 229, 171, 0.2);
 }
 
+/* Compact ping strip */
+.ping-card { padding: 16px 18px; }
+.ping-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.ping-head h3 { margin: 0; font-size: 15px; }
+.ping-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ping-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(14, 18, 26, 0.7);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.2;
+}
+.ping-chip b { font-weight: 700; font-size: 12px; }
+.ping-chip.ok b { color: var(--accent-cyan); }
+.ping-chip.warn b { color: var(--warning, #FFC857); }
+.ping-chip.bad b { color: var(--danger); }
+.ping-chip.off b { color: var(--text-muted); }
+
 /* Checkboxes */
 input[type="checkbox"] {
   width: 17px;

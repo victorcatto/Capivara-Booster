@@ -15,39 +15,39 @@ export async function renderDashboard(host: HTMLElement): Promise<void> {
     <p class="subtitle">${t('Dashboard_Subtitle', 'Telemetria ao vivo do hardware e aceleração do sistema em um clique.')}</p>
 
     <div class="status-grid">
-      <div class="status-card"><h4>${t('Dash_Cpu', 'Processador')}</h4><strong id="tm-cpu" class="text-muted">—</strong><small id="tm-cpu-load">—</small></div>
-      <div class="status-card"><h4>${t('Dash_Ram', 'Memória')}</h4><strong id="tm-ram" class="text-muted">—</strong><div class="mini-bar"><div id="tm-ram-bar"></div></div><small id="tm-ram-pct">—</small></div>
-      <div class="status-card"><h4>${t('Dash_Gpu', 'Placa de Vídeo')}</h4><strong id="tm-gpu" class="text-muted">—</strong><small id="tm-uptime">—</small></div>
-      <div class="status-card"><h4>${t('Dash_Power', 'Plano de Energia')}</h4><strong id="tm-plan" class="text-muted">—</strong><small id="hpet-status">—</small></div>
+      <div class="status-card"><h4>${t('Dash_Cpu', 'Processador')}</h4><strong id="tm-cpu" class="text-muted">N/A</strong><small id="tm-cpu-load">N/A</small></div>
+      <div class="status-card"><h4>${t('Dash_Ram', 'Memória')}</h4><strong id="tm-ram" class="text-muted">N/A</strong><div class="mini-bar"><div id="tm-ram-bar"></div></div><small id="tm-ram-pct">N/A</small></div>
+      <div class="status-card"><h4>${t('Dash_Gpu', 'Placa de Vídeo')}</h4><strong id="tm-gpu" class="text-muted">N/A</strong><small id="tm-uptime">N/A</small></div>
+      <div class="status-card"><h4>${t('Dash_Power', 'Plano de Energia')}</h4><strong id="tm-plan" class="text-muted">N/A</strong><small id="hpet-status">N/A</small></div>
     </div>
 
     <div class="status-grid status-grid-2">
-      <div class="status-card"><h4>${t('Dash_Latency_Badge', 'Latência')}</h4><strong id="latency-badge" class="text-muted">—</strong><small>HPET / Dynamic Tick</small></div>
-      <div class="status-card"><h4>${t('Dash_Games_Card', 'Esports Suite')}</h4><strong id="games-summary">—</strong><small>CS2 / Valorant / LoL / PoE</small></div>
+      <div class="status-card"><h4>${t('Dash_Latency_Badge', 'Latência')}</h4><strong id="latency-badge" class="text-muted">N/A</strong><small>HPET / Dynamic Tick</small></div>
+      <div class="status-card"><h4>${t('Dash_Games_Card', 'Esports Suite')}</h4><strong id="games-summary">N/A</strong><small>CS2 / Valorant / LoL / PoE</small></div>
     </div>
 
-    <div class="card" style="margin-top:18px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-        <h3>🌐 ${t('Servers_Title', 'Status dos Servidores & Ping')}</h3>
-        <button class="btn btn-secondary btn-sm" id="btn-refresh-servers">${t('Servers_Refresh', 'Atualizar ping')}</button>
-      </div>
-      <p class="subtitle" style="margin-bottom:12px;">${t('Servers_Sub', 'Latência real da sua máquina até os servidores regionais de CS2, VALORANT e LoL.')}</p>
-      <div id="servers-list" class="status-grid status-grid-4">
-        <div class="status-card"><h4>Counter-Strike 2</h4><strong class="text-muted">—</strong></div>
-        <div class="status-card"><h4>VALORANT</h4><strong class="text-muted">—</strong></div>
-        <div class="status-card"><h4>League of Legends</h4><strong class="text-muted">—</strong></div>
-      </div>
-    </div>
-
-    <div class="hero">
+    <div class="hero quick-boost-card">
       <h2>${t('Dashboard_QuickBoost_Title', 'Otimização de Gravação de Jogo')}</h2>
+      <div class="actions quick-boost-actions">
+        <button class="btn btn-primary" id="btn-quick-boost" type="button">${t('Dashboard_QuickBoost_Button', 'Aplicar gravação leve')}</button>
+        <button class="btn btn-secondary" id="btn-standby" type="button">${t('Dash_Purge_Standby', 'Liberar RAM (Standby)')}</button>
+        <button class="btn btn-secondary" id="btn-report" type="button">${t('Report_Button', 'Relatório Completo')}</button>
+        <button class="btn btn-secondary" id="btn-refresh" type="button">${t('Dashboard_Refresh_Button', 'Atualizar')}</button>
+      </div>
       <p class="subtitle">${t('Dashboard_QuickBoost_Desc', 'Cria ponto de restauração e desativa gravação em segundo plano. Não altera plano de energia, DNS ou serviços.')}</p>
       <div class="progress"><div class="progress-bar" id="boost-progress"></div></div>
-      <div class="actions">
-        <button class="btn btn-primary" id="btn-quick-boost">${t('Dashboard_QuickBoost_Button', 'Aplicar gravação leve')}</button>
-        <button class="btn btn-secondary" id="btn-standby">${t('Dash_Purge_Standby', 'Liberar RAM (Standby)')}</button>
-        <button class="btn btn-secondary" id="btn-report">${t('Report_Button', 'Relatório Completo')}</button>
-        <button class="btn btn-secondary" id="btn-refresh">${t('Dashboard_Refresh_Button', 'Atualizar')}</button>
+    </div>
+
+    <div class="card ping-card">
+      <div class="ping-head">
+        <h3>🌐 ${t('Servers_Title', 'Ping dos Servidores')}</h3>
+        <button class="btn btn-secondary btn-sm" id="btn-refresh-servers">${t('Servers_Refresh', 'Atualizar')}</button>
+      </div>
+      <div id="servers-list" class="ping-strip">
+        <span class="ping-chip">CS2 <b class="text-muted">N/A</b></span>
+        <span class="ping-chip">VALORANT <b class="text-muted">N/A</b></span>
+        <span class="ping-chip">LoL <b class="text-muted">N/A</b></span>
+        <span class="ping-chip">PoE <b class="text-muted">N/A</b></span>
       </div>
     </div>
 
@@ -65,17 +65,17 @@ export async function renderDashboard(host: HTMLElement): Promise<void> {
     try {
       const tm = await invoke<LiveTelemetry>('get_live_telemetry');
       const set = (id: string, v: string) => { const n = el<HTMLElement>(id); if (n) n.textContent = v; };
-      set('#tm-cpu', tm.cpu_name || '—');
+      set('#tm-cpu', tm.cpu_name || 'N/A');
       set('#tm-cpu-load', t('Dash_Cpu_Load', 'Carga atual') + `: ${tm.cpu_load_percent}%`);
       set('#tm-ram', `${tm.ram_used_gb.toFixed(1)} / ${tm.ram_total_gb.toFixed(1)} GB`);
       const pct = tm.ram_total_gb > 0 ? Math.round((tm.ram_used_gb / tm.ram_total_gb) * 100) : 0;
       const bar = el<HTMLDivElement>('#tm-ram-bar');
       if (bar) bar.style.width = `${Math.min(pct, 100)}%`;
       set('#tm-ram-pct', `${pct}% ${t('Dash_Ram_Used', 'em uso')}`);
-      set('#tm-gpu', tm.gpu_name || '—');
+      set('#tm-gpu', tm.gpu_name || 'N/A');
       set('#tm-uptime', `${t('Dash_Uptime', 'Ligado há')} ${tm.uptime_hours}h`);
-      set('#tm-plan', tm.power_plan || '—');
-    } catch { /* telemetria falhou: cards ficam com — */ }
+      set('#tm-plan', tm.power_plan || 'N/A');
+    } catch { /* telemetria falhou: cards ficam com N/A */ }
 
     const hpetStatus = el<HTMLSpanElement>('#hpet-status');
     if (hpetStatus) {
@@ -91,7 +91,7 @@ export async function renderDashboard(host: HTMLElement): Promise<void> {
         const disabled = await invoke<boolean>('get_hpet_status');
         latBadge.textContent = disabled ? t('Dash_Latency_Optimized', 'Otimizada') : t('Dash_Latency_Default', 'Padrão do Windows');
         latBadge.className = disabled ? 'text-success' : 'text-muted';
-      } catch { latBadge.textContent = '—'; }
+      } catch { latBadge.textContent = 'N/A'; }
     }
 
     const games = ['cs2', 'valorant', 'lol'];
@@ -187,16 +187,12 @@ async function refreshServers(): Promise<void> {
     const list = await invoke<Array<{ game: string; region: string; status: string; ping_ms: number | null; quality: string; endpoint: string }>>('get_server_status').catch(() => []);
     if (!list || list.length === 0) return;
     host.innerHTML = list.map((s) => {
-      const ping = s.ping_ms == null ? t('Servers_NoPing', 'sem resposta') : `${s.ping_ms} ms`;
+      const ping = s.ping_ms == null ? t('Servers_NoPing', 'N/A') : `${s.ping_ms} ms`;
       const q = s.quality || '';
-      const color = q === 'Excelente' ? '#00E599' : q === 'Estavel' ? '#00D1FF' : q === 'Instavel' ? '#FFC857' : q === 'Ruim' ? '#FF6B6B' : 'var(--text-muted)';
-      return `<div class="status-card" style="border-color:${color}55;">
-        <h4>${s.game}</h4>
-        <strong style="color:${color};">${ping}</strong>
-        <small style="display:block;color:${color};font-weight:700;">${q}</small>
-        <small class="text-muted">${s.status} · ${s.region}</small>
-        <small class="text-muted mono">${s.endpoint}</small>
-      </div>`;
+      const cls = q === 'Excelente' || q === 'Estavel' ? 'ok' : q === 'Instavel' ? 'warn' : q === 'Ruim' ? 'bad' : 'off';
+      return `<span class="ping-chip ${cls}" title="${s.status} · ${s.region} · ${s.endpoint}">
+        ${s.game} <b>${ping}</b>
+      </span>`;
     }).join('');
   } catch (e) { addLog('⚠️ ' + String(e)); }
 }

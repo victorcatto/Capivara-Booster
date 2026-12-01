@@ -12,6 +12,7 @@
   "Nav_LowLatency": "Baixa Latência",
   "Nav_Network": "Rede",
   "Auth_Required": "Entre na sua conta antes de aplicar otimizações.",
+  "Cs2_Install_Required": "O CS2 não foi detectado. Instale ou localize o jogo primeiro.",
   "Boost_Apply_Failed": "A otimização não foi aplicada.",
   "Restore_Point_Failed": "O Windows não criou o ponto de restauração. A otimização foi cancelada.",
   "Update_Launch_Failed": "O Windows não confirmou a inicialização do instalador.",

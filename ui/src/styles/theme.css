@@ -234,7 +234,8 @@ body {
 @media (max-width: 860px) {
   .status-grid,
   .status-grid-2,
-  .status-grid-3 { grid-template-columns: 1fr; }
+  .status-grid-3,
+  .status-grid-4 { grid-template-columns: 1fr; }
 }
 
 .status-card {
@@ -952,7 +953,106 @@ body {
   .content { padding: 24px; }
 }
 
+.mobile-nav-toggle,
+.mobile-nav-backdrop { display: none; }
+
 @media (max-width: 768px) {
   #app { grid-template-columns: 1fr; }
-  .sidebar { display: none; }
+  .sidebar {
+    display: flex;
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 31;
+    width: min(290px, 84vw);
+    height: 100dvh;
+    transform: translateX(-105%);
+    transition: transform 0.22s ease;
+    box-shadow: 18px 0 42px rgba(0, 0, 0, 0.36);
+  }
+  .mobile-nav-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #111824;
+    color: var(--text-primary);
+    font-size: 20px;
+    cursor: pointer;
+  }
+  .mobile-nav-open .sidebar { transform: translateX(0); }
+  .mobile-nav-open .mobile-nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    border: 0;
+    background: rgba(0, 0, 0, 0.56);
+  }
+  .topbar { padding: 10px 14px; gap: 10px; }
+  .topbar-subtitle { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .content { padding: 18px 14px 32px; }
+  .quick-boost-card,
+  .cs2-boost-card { padding: 16px; }
+  .quick-boost-actions,
+  .cs2-boost-actions { display: grid; grid-template-columns: 1fr; }
+  .quick-boost-actions .btn,
+  .cs2-boost-actions .btn { width: 100%; }
+  .cs2-boost-head { display: grid; gap: 10px; }
+  .cs2-install-state { justify-self: start; }
+}
+
+.quick-boost-card,
+.cs2-boost-card {
+  overflow: visible;
+  padding: 20px 22px;
+}
+.quick-boost-card h2,
+.cs2-boost-card h2 { margin: 0; }
+.quick-boost-actions,
+.cs2-boost-actions {
+  position: relative;
+  z-index: 1;
+  margin: 14px 0 10px;
+  gap: 10px;
+}
+.quick-boost-actions .btn,
+.cs2-boost-actions .btn {
+  min-height: 42px;
+  white-space: normal;
+}
+.cs2-boost-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.cs2-boost-head .subtitle { margin: 6px 0 0; }
+.cs2-install-state {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.cs2-install-state.found {
+  border-color: rgba(0, 229, 171, 0.35);
+  color: var(--accent-cyan);
+}
+.cs2-install-state.missing { color: var(--warning, #FFC857); }
+
+@media (max-width: 680px) {
+  .quick-boost-card,
+  .cs2-boost-card { padding: 16px; }
+  .quick-boost-actions,
+  .cs2-boost-actions { display: grid; grid-template-columns: 1fr; }
+  .quick-boost-actions .btn,
+  .cs2-boost-actions .btn { width: 100%; }
+  .cs2-boost-head { display: grid; gap: 10px; }
+  .cs2-install-state { justify-self: start; }
 }

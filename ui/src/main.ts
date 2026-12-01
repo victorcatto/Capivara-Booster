@@ -39,6 +39,8 @@ async function navigate(view: string): Promise<void> {
   document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', (n as HTMLElement).dataset.view === view));
   const host = el<HTMLElement>('#view-host');
   if (host) await views[view]?.(host);
+  el<HTMLElement>('#app')?.classList.remove('mobile-nav-open');
+  el<HTMLButtonElement>('#mobile-nav-toggle')?.setAttribute('aria-expanded', 'false');
   renderUpdateBanner();
 }
 
@@ -137,6 +139,21 @@ async function boot(): Promise<void> {
 
   document.querySelectorAll('.nav-item').forEach((n) => {
     n.addEventListener('click', () => navigate((n as HTMLElement).dataset.view as string));
+  });
+  const app = el<HTMLElement>('#app');
+  const navToggle = el<HTMLButtonElement>('#mobile-nav-toggle');
+  const navBackdrop = el<HTMLButtonElement>('#mobile-nav-backdrop');
+  const closeMobileNav = () => {
+    app?.classList.remove('mobile-nav-open');
+    navToggle?.setAttribute('aria-expanded', 'false');
+  };
+  navToggle?.addEventListener('click', () => {
+    const isOpen = app?.classList.toggle('mobile-nav-open') ?? false;
+    navToggle.setAttribute('aria-expanded', String(isOpen));
+  });
+  navBackdrop?.addEventListener('click', closeMobileNav);
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeMobileNav();
   });
 
   el<HTMLButtonElement>('#btn-check-updates')?.addEventListener('click', () => checkUpdates(false));

@@ -1,6 +1,6 @@
 ﻿import { invoke } from '../tauri';
 import { t } from '../i18n';
-import { addLog, logCompletion, el } from '../shell';
+import { addLog, logCompletion, el, isAuthed } from '../shell';
 
 interface Cs2Install { found: boolean; exe_path: string; cfg_dir: string; video_txt: string; }
 interface Cs2TweakStatus { id: string; applied: boolean; }
@@ -26,7 +26,8 @@ const TWEAK_LABEL: Record<string, string> = {
 };
 
 export async function renderCs2(host: HTMLElement): Promise<void> {
-  const install: Cs2Install = await invoke('detect_cs2');
+  let install: Cs2Install = { found: false, exe_path: '', cfg_dir: '', video_txt: '' };
+  try { install = await invoke<Cs2Install>('detect_cs2'); } catch (err) { addLog('⚠️ ' + String(err)); }
 
   host.innerHTML = `
     <h1>Counter-Strike 2</h1>
@@ -37,15 +38,20 @@ export async function renderCs2(host: HTMLElement): Promise<void> {
       <div class="status-card"><h4>${t('Cs2_Cfg', 'Pasta de configs')}</h4><strong class="mono" style="font-size:12px;">${install.cfg_dir || '—'}</strong><small class="mono">${install.video_txt ? 'cs2_video.txt OK' : 'cs2_video.txt ausente'}</small></div>
     </div>
 
-      <div class="hero">
-      <h2>${t('Cs2_Profile_Title', 'Perfil competitivo (1 clique)')}</h2>
-      <p class="subtitle">${t('Cs2_Profile_Desc', 'Mouse sem aceleração, MMCSS no topo, tela cheia exclusiva, Game DVR off, GPU alta, prioridade de processo, energia, HPET, Nagle e timer 0,5 ms.')}</p>
-      <div class="actions">
-        <button class="btn btn-primary" id="btn-cs2-profile" ${install.found ? '' : 'disabled'}>${t('Cs2_ApplyProfile', 'Aplicar perfil completo')}</button>
-        <button class="btn btn-secondary" id="btn-cs2-configs" ${install.cfg_dir ? '' : 'disabled'}>${t('Cs2_ApplyConfigs', 'Aplicar autoexec e launch options')}</button>
-        <button class="btn btn-secondary" id="btn-cs2-cache" ${install.found ? '' : 'disabled'}>${t('Cs2_ClearCache', 'Limpar shader cache')}</button>
+      <div class="hero cs2-boost-card">
+      <div class="cs2-boost-head">
+        <div>
+          <h2>${t('Cs2_Profile_Title', 'Perfil competitivo (1 clique)')}</h2>
+          <p class="subtitle">${t('Cs2_Profile_Desc', 'Mouse sem aceleração, MMCSS no topo, tela cheia exclusiva, Game DVR off, GPU alta, prioridade de processo, energia, HPET, Nagle e timer 0,5 ms.')}</p>
+        </div>
+        <span class="cs2-install-state ${install.found ? 'found' : 'missing'}">${install.found ? t('Cs2_Found', 'Jogo detectado') : t('Cs2_NotFound', 'Instale o jogo para ativar o perfil')}</span>
       </div>
-      <p class="hint">${t('Cs2_Video_Intact', 'Suas configurações de vídeo/gráficos dentro do CS2 não são alteradas: ficam 100% com você.')}</p>
+      <div class="actions cs2-boost-actions">
+        <button class="btn btn-primary" id="btn-cs2-profile" type="button">${t('Cs2_ApplyProfile', 'Aplicar perfil completo')}</button>
+        <button class="btn btn-secondary" id="btn-cs2-configs" type="button">${t('Cs2_ApplyConfigs', 'Aplicar autoexec e launch options')}</button>
+        <button class="btn btn-secondary" id="btn-cs2-cache" type="button">${t('Cs2_ClearCache', 'Limpar shader cache')}</button>
+      </div>
+      <p class="hint">${t('Cs2_Video_Intact', 'Suas configurações de vídeo/gráficos dentro do CS2 não são alteradas.')}</p>
       <p class="hint">${t('Cs2_SteamClosed_Note', 'Feche a Steam antes de aplicar autoexec/launch: o jogo sobrescreve os arquivos ao encerrar.')}</p>
     </div>
 
@@ -67,6 +73,14 @@ export async function renderCs2(host: HTMLElement): Promise<void> {
     </div>`;
 
   el<HTMLButtonElement>('#btn-cs2-profile')?.addEventListener('click', async (e) => {
+    if (!install.found) {
+      addLog('⚠️ ' + t('Cs2_Install_Required', 'O CS2 não foi detectado. Instale ou localize o jogo primeiro.'));
+      return;
+    }
+    if (!isAuthed()) {
+      addLog('⚠️ ' + t('Auth_Required', 'Entre na sua conta antes de aplicar otimizações.'));
+      return;
+    }
     const btn = e.currentTarget as HTMLButtonElement;
     btn.disabled = true;
     addLog('🎯 ' + t('Cs2_Applying', 'Aplicando perfil CS2...'));
@@ -90,6 +104,14 @@ export async function renderCs2(host: HTMLElement): Promise<void> {
   });
 
   el<HTMLButtonElement>('#btn-cs2-configs')?.addEventListener('click', async (e) => {
+    if (!install.cfg_dir) {
+      addLog('⚠️ ' + t('Cs2_Install_Required', 'O CS2 não foi detectado. Instale ou localize o jogo primeiro.'));
+      return;
+    }
+    if (!isAuthed()) {
+      addLog('⚠️ ' + t('Auth_Required', 'Entre na sua conta antes de aplicar otimizações.'));
+      return;
+    }
     const btn = e.currentTarget as HTMLButtonElement;
     btn.disabled = true;
     try {
@@ -105,6 +127,14 @@ export async function renderCs2(host: HTMLElement): Promise<void> {
   });
 
   el<HTMLButtonElement>('#btn-cs2-cache')?.addEventListener('click', async (e) => {
+    if (!install.found) {
+      addLog('⚠️ ' + t('Cs2_Install_Required', 'O CS2 não foi detectado. Instale ou localize o jogo primeiro.'));
+      return;
+    }
+    if (!isAuthed()) {
+      addLog('⚠️ ' + t('Auth_Required', 'Entre na sua conta antes de aplicar otimizações.'));
+      return;
+    }
     const btn = e.currentTarget as HTMLButtonElement;
     btn.disabled = true;
     try {

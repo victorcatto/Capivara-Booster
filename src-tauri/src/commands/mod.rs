@@ -485,11 +485,20 @@ pub async fn create_restore_point(state: State<'_, AppState>, description: Strin
  let executor = ProcessExecutor;
  let safe_description = powershell_single_quote(&description);
  let script = format!(
- "Enable-ComputerRestore -Drive ($env:SystemDrive + '\\') -ErrorAction SilentlyContinue; Checkpoint-Computer -Description '{safe_description}' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop"
+ "try {{ Enable-ComputerRestore -Drive ($env:SystemDrive + '\\') -ErrorAction Stop; Checkpoint-Computer -Description '{safe_description}' -RestorePointType 'MODIFY_SETTINGS' -ErrorAction Stop; exit 0 }} catch {{ Write-Error $_; exit 1 }}"
  );
  let result = executor.execute_powershell(&script).await;
- log(&state, &format!("[Restore] Ponto de restauração: {}", if result.exit_code == 0 { "criado" } else { "falhou" }));
- Ok(result.exit_code == 0)
+ if result.exit_code != 0 {
+ let detail = if result.stderr.trim().is_empty() { result.stdout.trim() } else { result.stderr.trim() };
+ log(&state, &format!("[Restore] Falha ao criar ponto de restauração: {detail}"));
+ return Err(if detail.is_empty() {
+ "O Windows não criou o ponto de restauração. Verifique se a Proteção do Sistema está ativada e tente novamente.".into()
+ } else {
+ format!("O Windows não criou o ponto de restauração: {detail}")
+ });
+ }
+ log(&state, "[Restore] Ponto de restauração criado");
+ Ok(true)
 }
 
 #[tauri::command]
@@ -694,18 +703,14 @@ pub async fn check_updates(state: State<'_, AppState>) -> Result<UpdateCheckPayl
  }
 }
 
-#[tauri::command]
+#[tauri::command(rename_all = "camelCase")]
 pub async fn apply_update(state: State<'_, AppState>, version: String, installer_url: String, sha256: String) -> Result<crate::services::update::DownloadOutcome, String> {
  let updater = UpdateService::new();
- let manifest = crate::services::update::VersionManifest {
-  version: version.clone(),
-  release_date: String::new(),
-  title: String::new(),
-  changelog: String::new(),
-  installer_url,
-  sha256,
-  mandatory: false,
- };
+ let manifest = updater.check_for_updates(env!("CARGO_PKG_VERSION")).await?
+  .ok_or_else(|| "não há uma atualização válida disponível. Verifique novamente.".to_string())?;
+ if manifest.version != version || manifest.installer_url != installer_url || !manifest.sha256.eq_ignore_ascii_case(&sha256) {
+  return Err("os dados da atualização mudaram. Verifique novamente antes de instalar.".into());
+ }
  let outcome = updater.download_and_apply(&manifest).await?;
  log(&state, &format!("[Updater OK] Download concluído ({:.1} MB) e instalador v{} iniciado", outcome.bytes_downloaded as f64 / 1_048_576.0, version));
  Ok(outcome)

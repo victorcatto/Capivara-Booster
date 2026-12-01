@@ -1,6 +1,6 @@
 import { invoke } from '../tauri';
 import { t } from '../i18n';
-import { addLog, el } from '../shell';
+import { addLog, el, isAuthed } from '../shell';
 
 interface StartupItem { name: string; path: string; location: string; }
 
@@ -39,10 +39,15 @@ export async function renderBoost(host: HTMLElement): Promise<void> {
   }
 
   el<HTMLButtonElement>('#btn-apply')?.addEventListener('click', async (e) => {
+    if (!isAuthed()) {
+      addLog('⚠️ ' + t('Auth_Required', 'Entre na sua conta antes de aplicar otimizações.'));
+      return;
+    }
     const btn = e.currentTarget as HTMLButtonElement;
     btn.disabled = true;
     try {
-      await invoke('apply_system_optimizations');
+      const applied = await invoke<boolean>('apply_system_optimizations');
+      if (!applied) throw new Error(t('Boost_Apply_Failed', 'A otimização não foi aplicada.'));
       addLog('✅ ' + t('Boost_Applied', 'Otimizações de latência aplicadas'));
     } catch (err) {
       addLog('❌ ' + String(err));

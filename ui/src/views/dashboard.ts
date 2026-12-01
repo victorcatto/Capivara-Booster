@@ -1,6 +1,6 @@
 ﻿import { invoke } from '../tauri';
 import { t } from '../i18n';
-import { addLog, logCompletion, el } from '../shell';
+import { addLog, logCompletion, el, isAuthed } from '../shell';
 
 interface GameDetection { game_id: string; found: boolean; executable_path: string; }
 interface LiveTelemetry {
@@ -135,17 +135,23 @@ export async function renderDashboard(host: HTMLElement): Promise<void> {
   });
 
   el<HTMLButtonElement>('#btn-quick-boost')?.addEventListener('click', async (e) => {
+    if (!isAuthed()) {
+      addLog('⚠️ ' + t('Auth_Required', 'Entre na sua conta antes de aplicar otimizações.'));
+      return;
+    }
     const btn = e.currentTarget as HTMLButtonElement;
     btn.disabled = true;
     const bar = el<HTMLDivElement>('#boost-progress');
     try {
       addLog('⚡ ' + t('Boost_Starting', 'Aplicando captura leve de jogo...'));
       if (bar) bar.style.width = '20%';
-      await invoke('create_restore_point', { description: 'CapivaraBooster_QuickBoost' });
+      const restorePointCreated = await invoke<boolean>('create_restore_point', { description: 'CapivaraBooster_QuickBoost' });
+      if (!restorePointCreated) throw new Error(t('Restore_Point_Failed', 'Não foi possível criar o ponto de restauração. A otimização não foi aplicada.'));
       if (bar) bar.style.width = '45%';
-      await invoke('apply_system_optimizations');
+      const optimized = await invoke<boolean>('apply_system_optimizations');
+      if (!optimized) throw new Error(t('Boost_Apply_Failed', 'A otimização não foi aplicada.'));
       if (bar) bar.style.width = '80%';
-      await refresh();
+      await refresh().catch(() => {});
       if (bar) bar.style.width = '100%';
       logCompletion(t('Boost_Done', 'Captura leve aplicada'));
     } catch (err) {

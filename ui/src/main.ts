@@ -48,15 +48,16 @@ export async function applyPendingUpdate(): Promise<void> {
   if (btn) { btn.disabled = true; btn.textContent = t('Update_Downloading', 'Baixando atualização...'); }
   try {
     const outcome = await invoke<{ bytes_downloaded: number; installer_path: string; launched: boolean }>('apply_update', { version: pendingUpdate.version, installerUrl: pendingUpdate.installer_url, sha256: pendingUpdate.sha256 });
+    if (!outcome.launched) throw new Error(t('Update_Launch_Failed', 'O instalador foi baixado, mas o Windows não confirmou a inicialização.'));
     const mb = (outcome.bytes_downloaded / 1_048_576).toFixed(1);
-    addLog(`🚀 ${t('Update_Completed', 'Atualização concluída com sucesso')} (v${pendingUpdate.version}, ${mb} MB)`);
+    addLog(`✅ ${t('Update_Installer_Started', 'Instalador verificado e iniciado')} (v${pendingUpdate.version}, ${mb} MB)`);
     if (btn) {
-      btn.textContent = t('Update_Completed', 'Atualização concluída com sucesso');
+      btn.textContent = t('Update_Installer_Started', 'Instalador iniciado');
       btn.classList.add('btn-success');
     }
     const popup = el<HTMLDivElement>('#update-popup');
     if (popup) setTimeout(() => popup.remove(), 4000);
-    addLog(t('Update_Restarting', 'Instalador iniciado. O app vai fechar para concluir a atualização...'));
+    addLog(t('Update_Restarting', 'O app será fechado para permitir a instalação.'));
     setTimeout(() => invoke('quit_app').catch(() => undefined), 2500);
   } catch (err) {
     addLog('❌ ' + String(err));
@@ -93,7 +94,11 @@ function renderUpdateBanner(): void {
     el<HTMLButtonElement>('#btn-apply-update')?.addEventListener('click', () => applyPendingUpdate());
   } else {
     el<HTMLButtonElement>('#btn-update-open-release')?.addEventListener('click', () => {
-      openUrl('https://github.com/victorcatto/Capivara-Booster/releases/latest');
+      const link = document.createElement('a');
+      link.href = 'https://github.com/victorcatto/Capivara-Booster/releases/latest';
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.click();
       popup.remove();
     });
   }
@@ -120,9 +125,9 @@ async function checkUpdates(silent: boolean): Promise<void> {
 
 async function boot(): Promise<void> {
   await loadI18n();
-  document.querySelectorAll('[data-i18n]').forEach((elx) => {
+  document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((elx) => {
     const key = (elx as HTMLElement).dataset.i18n as string;
-    elx.textContent = t(key);
+    elx.textContent = t(key, elx.dataset.i18nFallback);
   });
 
   setupConsoleToggle();
@@ -149,9 +154,9 @@ async function boot(): Promise<void> {
   } catch { /* fallback: mantém o texto do HTML */ }
 
   window.addEventListener('language-changed', () => {
-    document.querySelectorAll('[data-i18n]').forEach((elx) => {
+    document.querySelectorAll<HTMLElement>('[data-i18n]').forEach((elx) => {
       const key = (elx as HTMLElement).dataset.i18n as string;
-      elx.textContent = t(key);
+      elx.textContent = t(key, elx.dataset.i18nFallback);
     });
     renderUpdateBanner();
     navigate(currentView);

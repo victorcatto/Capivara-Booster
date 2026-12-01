@@ -123,27 +123,12 @@ jobs:
           $manifest = Get-Content -Raw version.json | ConvertFrom-Json
           $manifest.version = "${{ env.VERSION }}"
           $manifest.releaseDate = (Get-Date).ToString("yyyy-MM-dd")
+          $manifest.title = "Capivara Booster v${{ env.VERSION }} (Rust Edition)"
+          $manifest.changelog = Get-Content -Raw -Path "release-notes.md"
           $manifest.sha256 = $hash
           $manifest.installerUrl = "https://github.com/victorcatto/Capivara-Booster/releases/download/v${{ env.VERSION }}/CapivaraBooster-Setup-v${{ env.VERSION }}.exe"
           $manifest | ConvertTo-Json -Depth 5 | Set-Content version.json
           echo "MANIFEST_UPDATED=true" >> $env:GITHUB_ENV
-
-      - name: Commit Updated Manifest Back To Default Branch
-        shell: pwsh
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # O Sync Rust Version altera Cargo.toml na working tree do checkout da tag:
-          # descartar antes do checkout para não bloquear a troca de branch.
-          git checkout -- src-tauri/Cargo.toml src-tauri/tauri.conf.json 2>$null
-          git fetch origin main
-          git checkout -B main origin/main
-          git add version.json
-          git diff --cached --quiet
-          if ($LASTEXITCODE -eq 0) { Write-Host "Manifest unchanged" } else {
-            git commit -m "chore(release): atualiza version.json para v${{ env.VERSION }}"
-            git push origin main
-          }
 
       - name: Create GitHub Release & Upload Assets
         uses: softprops/action-gh-release@v2
@@ -159,6 +144,26 @@ jobs:
             version.json
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit Updated Manifest Back To Default Branch
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # O Sync Rust Version altera Cargo.toml na working tree do checkout da tag:
+          # descartar antes do checkout para não bloquear a troca de branch.
+          $manifestPath = Join-Path $env:RUNNER_TEMP "version-${{ env.VERSION }}.json"
+          Copy-Item version.json $manifestPath -Force
+          git checkout -- src-tauri/Cargo.toml src-tauri/tauri.conf.json version.json 2>$null
+          git fetch origin main
+          git checkout -B main origin/main
+          Copy-Item $manifestPath version.json -Force
+          git add version.json
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) { Write-Host "Manifest unchanged" } else {
+            git commit -m "chore(release): atualiza version.json para v${{ env.VERSION }}"
+            git push origin main
+          }
 
       - name: Refresh Landing Page Patch Notes
         shell: pwsh

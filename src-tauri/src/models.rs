@@ -51,6 +51,7 @@ pub struct BloatwareItem {
     pub category: String,
     pub is_selected: bool,
     pub is_removed: bool,
+    pub level: String,
 }
 
 #[derive(Debug, Clone, Serialize)]

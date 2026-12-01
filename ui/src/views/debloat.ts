@@ -2,7 +2,7 @@ import { invoke } from '../tauri';
 import { t } from '../i18n';
 import { addLog, logCompletion, el } from '../shell';
 
-interface BloatwareItem { id: string; name: string; package_pattern: string; description: string; category: string; is_selected: boolean; is_removed: boolean; }
+interface BloatwareItem { id: string; name: string; package_pattern: string; description: string; category: string; is_selected: boolean; is_removed: boolean; level: 'safe' | 'advanced'; }
 
 export async function renderDebloat(host: HTMLElement): Promise<void> {
   const items: BloatwareItem[] = await invoke('get_bloatware_items');
@@ -36,6 +36,7 @@ export async function renderDebloat(host: HTMLElement): Promise<void> {
             <th style="width:36px;"></th>
             <th>${t('Bloat_Col_Package', 'Pacote')}</th>
             <th>${t('Bloat_Col_Desc', 'Descrição')}</th>
+            <th>${t('Bloat_Col_Level', 'Nível')}</th>
             <th>${t('Bloat_Col_Status', 'Status')}</th>
             <th style="text-align:right;">${t('Cleaner_Col_Action', 'Ação')}</th>
           </tr></thead>
@@ -70,6 +71,7 @@ export async function renderDebloat(host: HTMLElement): Promise<void> {
         <td><input type="checkbox" class="bloat-check" data-idx="${idx}" ${item.is_selected && !item.is_removed ? 'checked' : ''} ${item.is_removed ? 'disabled' : ''} /></td>
         <td class="drv-name" title="${item.package_pattern}">${item.name}</td>
         <td class="text-muted" style="max-width:340px;">${item.description}</td>
+        <td><span class="drv-chip ${item.level === 'safe' ? 'drv-ok' : 'drv-warn'}">${item.level === 'safe' ? t('Debloat_Safe', 'Seguro') : t('Debloat_Advanced', 'Avançado')}</span></td>
         <td><span class="drv-status ${item.is_removed ? 'drv-ok' : 'drv-mute'}">${item.is_removed ? t('Bloat_Removed', 'removidos') : t('Bloat_Installed', 'Instalado')}</span></td>
         <td class="drv-action">${item.is_removed
           ? `<button class="btn btn-secondary btn-sm btn-bloat-restore" data-pattern="${item.package_pattern}">${t('Bloat_Restore', 'Restaurar')}</button>`

@@ -505,6 +505,23 @@ pub async fn create_restore_point(state: State<'_, AppState>, description: Strin
 pub async fn remove_bloatware(state: State<'_, AppState>, items: Vec<String>) -> Result<u32, String> {
  require_auth(&state)?;
  if items.is_empty() { return Ok(0); }
+ // Guardrail anti-cheat: não remover pacotes Xbox se jogos competitivos estiverem instalados.
+ let xbox_items: Vec<&String> = items.iter().filter(|i| i.contains("XboxGamingOverlay") || i.contains("XboxApp")).collect();
+ if !xbox_items.is_empty() {
+   let game_paths = [
+     (r"C:\Riot Games\VALORANT", "Valorant"),
+     (r"C:\Riot Games\League of Legends", "League of Legends"),
+     (r"C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive", "Counter-Strike 2"),
+   ];
+   for (path, name) in game_paths {
+     if std::path::Path::new(path).exists() {
+       return Err(format!("guardrail anti-cheat: {} detectado; pacotes Xbox não serão removidos", name));
+     }
+   }
+ }
+ // Snapshot antes da remoção para permitir rollback.
+ let snapshot_path = std::env::temp_dir().join("bloatware_snapshot.json");
+ let _ = std::fs::write(snapshot_path, serde_json::to_string(&items).unwrap_or_default());
  let safe_patterns = items.iter().map(|p| powershell_single_quote(p)).collect::<Vec<_>>();
  let patterns = safe_patterns.join("','");
  let script = format!(

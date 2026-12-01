@@ -1,6 +1,7 @@
 ﻿# Tarefas Finalizadas
 
 ## 2026-12-01
+- Debloat endurecido: snapshot com nome unico e falha explicita, rollback por lote, guardrail anti-cheat ampliado e restore validado por exit code.
 - Debloat renovado: níveis Seguro/Avançado nos pacotes, chip de nível na UI, guardrails anti-cheat (bloqueia remoção de Xbox com jogos competitivos instalados) e snapshot antes da remoção.
 - v3.0.5 publicada: console mostra link clicável para a versão nova, além do popup de atualização; build e CI Rust verdes.
 - v3.0.4 publicada: botões Quick Boost e CS2 sempre visíveis em janelas compactas, painel de ping compacto, navegação mobile, speedtest endurecido (falha clara sem TCP, jitter médio, download de 10 MB exato, status HTTP no upload) e página de Rede com nota de ping TCP; backend Rust validado apenas por CI.

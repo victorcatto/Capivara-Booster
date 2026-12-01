@@ -570,8 +570,16 @@ pub async fn rollback_bloatware(state: State<'_, AppState>) -> Result<u32, Strin
  let packages: Vec<String> = serde_json::from_str(&contents).map_err(|e| format!("snapshot inválido: {e}"))?;
  let executor = ProcessExecutor;
  let mut restored = 0;
+ let mut failures = Vec::new();
  for pattern in packages {
-     if crate::services::debloat::DebloatService::new().restore_package(&executor, &pattern).await? { restored += 1; }
+     match crate::services::debloat::DebloatService::new().restore_package(&executor, &pattern).await {
+         Ok(true) => restored += 1,
+         Ok(false) => failures.push(pattern),
+         Err(error) => failures.push(format!("{pattern}: {error}")),
+     }
+ }
+ if !failures.is_empty() {
+     return Err(format!("rollback parcial: {restored} restaurados; snapshot preservado para nova tentativa. Falhas: {}", failures.join(", ")));
  }
  std::fs::remove_file(snapshot).map_err(|e| format!("pacotes restaurados, mas falha ao remover snapshot: {e}"))?;
  log(&state, &format!("[Debloat] Rollback restaurou {restored} pacotes"));

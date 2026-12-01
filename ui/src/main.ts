@@ -112,7 +112,9 @@ async function checkUpdates(silent: boolean): Promise<void> {
     if (result.available && result.version) {
       pendingUpdate = result;
       addLog(`🚀 ${t('Update_Available', 'Nova versão disponível')}: v${result.version}`);
-      if (result.installer_url) addLog(`🔗 ${t('Update_Link', 'Link do instalador')}: ${result.installer_url}`);
+      const releaseLink = 'https://github.com/victorcatto/Capivara-Booster/releases/latest';
+      addLog(`🔗 ${t('Update_Link', 'Baixar ou ver detalhes da versão')}: ${releaseLink}`);
+      if (result.installer_url && result.installer_url !== releaseLink) addLog(`📦 ${t('Update_Installer_Link', 'Instalador direto')}: ${result.installer_url}`);
       if (result.sha256) addLog(`🔐 SHA-256: ${result.sha256}`);
       renderUpdateBanner();
     } else if (!silent) {

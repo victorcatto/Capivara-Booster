@@ -120,7 +120,26 @@ export function addLog(msg: string): void {
   if (!list || !isImportantLog(msg)) return;
   const line = document.createElement('div');
   line.className = /erro|falha|❌/i.test(msg) ? 'log-line log-error' : 'log-line';
-  line.textContent = msg;
+  // Links clicáveis no console: separa a mensagem por URL e injeta anchors.
+  const urlRe = /(https?:\/\/[^\s]+)/gi;
+  let last = 0;
+  let match: RegExpExecArray | null;
+  while ((match = urlRe.exec(msg)) !== null) {
+    if (match.index > last) line.appendChild(document.createTextNode(msg.slice(last, match.index)));
+    const a = document.createElement('a');
+    a.href = match[0];
+    a.textContent = match[0];
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.className = 'log-link';
+    line.appendChild(a);
+    last = match.index + match[0].length;
+  }
+  if (last === 0) {
+    line.textContent = msg;
+  } else if (last < msg.length) {
+    line.appendChild(document.createTextNode(msg.slice(last)));
+  }
   list.appendChild(line);
   while (list.children.length > 80) list.firstElementChild?.remove();
   list.scrollTop = list.scrollHeight;

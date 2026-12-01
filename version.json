@@ -1,9 +1,9 @@
 {
-  "version": "3.0.4",
+  "version": "3.0.5",
   "releaseDate": "2026-12-01",
-  "title": "Capivara Booster v3.0.4 (Rust Edition)",
+  "title": "Capivara Booster v3.0.5 (Rust Edition)",
   "changelog": "# Capivara Booster v3.0.4\r\n\r\n## PT-BR\r\n- Corrige a visibilidade dos botões do Quick Boost e do CS2 em janelas compactas, mantendo os controles sempre acessíveis.\r\n- Reorganiza o painel de ping para uma faixa compacta com chips por jogo, sem overflow horizontal.\r\n- Adiciona navegação lateral mobile com botão de menu, backdrop e fechamento por Escape.\r\n- Reforça o speedtest: falha claramente quando o TCP não responde, calcula jitter pela média das diferenças entre amostras, exige exatamente 10 MB no download e confirma o status HTTP no upload.\r\n- Protege a página do CS2 contra resposta nula do backend e exibe N/A nos cards quando a telemetria não estiver disponível.\r\n- Esclarece na página de Rede que o ping medido é TCP até o Cloudflare Anycast, não o ping do servidor do jogo.\r\n\r\n## EN-US\r\n- Fixes Quick Boost and CS2 button visibility in compact windows, keeping controls always accessible.\r\n- Reorganizes the ping panel into a compact chip strip with no horizontal overflow.\r\n- Adds mobile sidebar navigation with a menu button, backdrop, and Escape-to-close.\r\n- Hardens the speedtest: fails clearly when TCP does not respond, computes jitter as the mean of neighboring sample differences, requires exactly 10 MB on download, and confirms the HTTP status on upload.\r\n- Protects the CS2 page against a null backend response and shows N/A on cards when telemetry is unavailable.\r\n- Clarifies on the Network page that the measured ping is TCP to Cloudflare Anycast, not game-server ping.\r\n",
-  "installerUrl": "https://github.com/victorcatto/Capivara-Booster/releases/download/v3.0.4/CapivaraBooster-Setup-v3.0.4.exe",
-  "sha256": "8D594307B7642E0EDCBAD3E710AFD3C4EC9287C0EC37F3626DF52180422388B3",
+  "installerUrl": "https://github.com/victorcatto/Capivara-Booster/releases/download/v3.0.5/CapivaraBooster-Setup-v3.0.5.exe",
+  "sha256": "9CDF6EBB32D9D46103445B994447578F441BD6CBBA5A96E581D6298DE670BCAA",
   "mandatory": false
 }

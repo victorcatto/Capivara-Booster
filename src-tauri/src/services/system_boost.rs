@@ -28,16 +28,24 @@ impl SystemBoostService {
 
     pub async fn set_hpet_state(disable: bool) -> Result<bool, String> {
         let executor = ProcessExecutor;
-        let commands: &[&str] = if disable {
-            &["bcdedit /deletevalue useplatformclock", "bcdedit /set useplatformclock false", "bcdedit /set useplatformtick yes", "bcdedit /set disabledynamictick yes"]
+        if disable {
+            // A exclusão pode retornar erro quando o valor já não existe; as duas configurações abaixo são obrigatórias.
+            let _ = executor.execute_cmd("bcdedit /deletevalue useplatformclock").await;
+            for command in ["bcdedit /set useplatformtick yes", "bcdedit /set disabledynamictick yes"] {
+                let result = executor.execute_cmd(command).await;
+                if result.exit_code != 0 {
+                    let detail = if result.stderr.trim().is_empty() { result.stdout.trim() } else { result.stderr.trim() };
+                    return Err(format!("falha ao executar '{command}': {detail}"));
+                }
+            }
         } else {
-            &["bcdedit /set useplatformclock true", "bcdedit /deletevalue useplatformtick", "bcdedit /deletevalue disabledynamictick"]
-        };
-        for command in commands {
-            let result = executor.execute_cmd(command).await;
-            if result.exit_code != 0 {
-                let detail = if result.stderr.trim().is_empty() { result.stdout.trim() } else { result.stderr.trim() };
-                return Err(format!("falha ao executar '{command}': {detail}"));
+            let result = executor.execute_cmd("bcdedit /deletevalue useplatformtick").await;
+            if result.exit_code != 0 && !result.stdout.to_ascii_lowercase().contains("element not found") {
+                return Err(format!("falha ao restaurar useplatformtick: {}", result.stdout.trim()));
+            }
+            let result = executor.execute_cmd("bcdedit /deletevalue disabledynamictick").await;
+            if result.exit_code != 0 && !result.stdout.to_ascii_lowercase().contains("element not found") {
+                return Err(format!("falha ao restaurar disabledynamictick: {}", result.stdout.trim()));
             }
         }
         let ps = if disable {

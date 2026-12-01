@@ -1,6 +1,7 @@
 ﻿# Tarefas Finalizadas
 
 ## 2026-12-01
+- 1-Click auditado: set_hpet_state agora propaga falha de bcdedit em vez de retornar sucesso cego.
 - Debloat endurecido: snapshot com nome unico e falha explicita, rollback por lote, guardrail anti-cheat ampliado e restore validado por exit code.
 - Debloat renovado: níveis Seguro/Avançado nos pacotes, chip de nível na UI, guardrails anti-cheat (bloqueia remoção de Xbox com jogos competitivos instalados) e snapshot antes da remoção.
 - v3.0.5 publicada: console mostra link clicável para a versão nova, além do popup de atualização; build e CI Rust verdes.

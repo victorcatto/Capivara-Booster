@@ -505,27 +505,25 @@ pub async fn create_restore_point(state: State<'_, AppState>, description: Strin
 pub async fn remove_bloatware(state: State<'_, AppState>, items: Vec<String>) -> Result<u32, String> {
  require_auth(&state)?;
  if items.is_empty() { return Ok(0); }
- // Guardrail anti-cheat: não remover pacotes Xbox se jogos competitivos estiverem instalados.
- let xbox_items: Vec<&String> = items.iter().filter(|i| i.contains("XboxGamingOverlay") || i.contains("XboxApp")).collect();
- if !xbox_items.is_empty() {
-   let game_paths = [
-     (r"C:\Riot Games\VALORANT", "Valorant"),
-     (r"C:\Riot Games\League of Legends", "League of Legends"),
-     (r"C:\Program Files (x86)\Steam\steamapps\common\Counter-Strike Global Offensive", "Counter-Strike 2"),
-     (r"C:\Program Files\Steam\steamapps\common\Counter-Strike Global Offensive", "Counter-Strike 2"),
-     (r"D:\Riot Games\VALORANT", "Valorant"),
-     (r"D:\Steam\steamapps\common\Counter-Strike Global Offensive", "Counter-Strike 2"),
-   ];
-   for (path, name) in game_paths {
-     if std::path::Path::new(path).exists() {
-       return Err(format!("guardrail anti-cheat: {} detectado; pacotes Xbox não serão removidos", name));
+ // Guardrail anti-cheat: use a detecção real, inclusive bibliotecas Steam e caminhos personalizados.
+ let xbox_items = items.iter().any(|i| i.contains("XboxGamingOverlay") || i.contains("XboxApp"));
+ if xbox_items {
+   let registry = state.registry.lock().unwrap();
+   let games = GameOptimizerService::new();
+   for (id, label) in [("valorant", "Valorant"), ("lol", "League of Legends"), ("cs2", "Counter-Strike 2")] {
+     if games.detect_game(id, &registry).found {
+       return Err(format!("guardrail anti-cheat: {label} detectado; pacotes Xbox não serão removidos"));
      }
    }
  }
- // Snapshot antes da remoção para permitir rollback. Falha se serialização falhar.
- let snapshot_path = std::env::temp_dir().join(format!("bloatware_snapshot_{}.json", chrono::Utc::now().timestamp()));
- let serialized = serde_json::to_string(&items).map_err(|e| format!("falha ao serializar snapshot: {}", e))?;
- std::fs::write(&snapshot_path, serialized).map_err(|e| format!("falha ao gravar snapshot: {}", e))?;
+ // Snapshot único antes da remoção, sem sobrescrever outro lote concorrente.
+ let filename = format!("bloatware_snapshot_{}_{}.json", chrono::Utc::now().timestamp_nanos_opt().unwrap_or_default(), uuid::Uuid::new_v4());
+ let snapshot_path = std::env::temp_dir().join(filename);
+ let serialized = serde_json::to_vec(&items).map_err(|e| format!("falha ao serializar snapshot: {e}"))?;
+ let mut snapshot = std::fs::OpenOptions::new().write(true).create_new(true).open(&snapshot_path)
+     .map_err(|e| format!("falha ao criar snapshot: {e}"))?;
+ use std::io::Write as _;
+ snapshot.write_all(&serialized).map_err(|e| format!("falha ao gravar snapshot: {e}"))?;
  let safe_patterns = items.iter().map(|p| powershell_single_quote(p)).collect::<Vec<_>>();
  let patterns = safe_patterns.join("','");
  let script = format!(

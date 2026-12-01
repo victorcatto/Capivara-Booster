@@ -18,11 +18,12 @@ export async function renderNetwork(host: HTMLElement): Promise<void> {
         <button class="btn btn-primary" id="btn-speedtest">${t('Network_Speedtest_Button', 'Iniciar teste')}</button>
       </div>
       <div id="speedtest-result" class="status-grid status-grid-3" style="margin-top:14px;">
-        <div class="status-card"><h4>Ping</h4><strong id="st-ping" class="text-muted">-</strong></div>
+        <div class="status-card"><h4>${t('Network_PingTCP', 'Ping TCP')}</h4><strong id="st-ping" class="text-muted">-</strong></div>
         <div class="status-card"><h4>Jitter</h4><strong id="st-jitter" class="text-muted">-</strong></div>
         <div class="status-card"><h4>Download</h4><strong id="st-down" class="text-muted">-</strong></div>
         <div class="status-card"><h4>Upload</h4><strong id="st-up" class="text-muted">-</strong></div>
       </div>
+      <p class="hint">${t('Network_Ping_Note', 'O ping mede a conexão TCP até o Cloudflare Anycast. Não é o ping do servidor do jogo.')}</p>
       <p class="text-muted mono" id="st-server" style="margin-top:10px;font-size:12px;"></p>
     </div>
 

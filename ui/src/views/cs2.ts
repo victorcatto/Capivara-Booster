@@ -27,7 +27,12 @@ const TWEAK_LABEL: Record<string, string> = {
 
 export async function renderCs2(host: HTMLElement): Promise<void> {
   let install: Cs2Install = { found: false, exe_path: '', cfg_dir: '', video_txt: '' };
-  try { install = await invoke<Cs2Install>('detect_cs2'); } catch (err) { addLog('⚠️ ' + String(err)); }
+  try {
+    const detected = await invoke<Cs2Install | null>('detect_cs2');
+    if (detected && typeof detected === 'object') install = detected;
+  } catch (err) {
+    addLog('⚠️ ' + String(err));
+  }
 
   host.innerHTML = `
     <h1>Counter-Strike 2</h1>

@@ -25,6 +25,8 @@ function mockInvoke(cmd: string, args: Record<string, unknown>): unknown {
       return { items: ['(modo navegador: sem backend)'] };
     case 'get_startup_items':
       return [];
+    case 'detect_cs2':
+      return { found: false, exe_path: '', cfg_dir: '', video_txt: '' };
     case 'check_updates':
       return { available: false };
     case 'detect_game':

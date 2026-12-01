@@ -14,18 +14,6 @@ export async function renderDashboard(host: HTMLElement): Promise<void> {
     <h1>${t('Dashboard_Title', 'Visão Geral do Sistema')}</h1>
     <p class="subtitle">${t('Dashboard_Subtitle', 'Telemetria ao vivo do hardware e aceleração do sistema em um clique.')}</p>
 
-    <div class="status-grid">
-      <div class="status-card"><h4>${t('Dash_Cpu', 'Processador')}</h4><strong id="tm-cpu" class="text-muted">N/A</strong><small id="tm-cpu-load">N/A</small></div>
-      <div class="status-card"><h4>${t('Dash_Ram', 'Memória')}</h4><strong id="tm-ram" class="text-muted">N/A</strong><div class="mini-bar"><div id="tm-ram-bar"></div></div><small id="tm-ram-pct">N/A</small></div>
-      <div class="status-card"><h4>${t('Dash_Gpu', 'Placa de Vídeo')}</h4><strong id="tm-gpu" class="text-muted">N/A</strong><small id="tm-uptime">N/A</small></div>
-      <div class="status-card"><h4>${t('Dash_Power', 'Plano de Energia')}</h4><strong id="tm-plan" class="text-muted">N/A</strong><small id="hpet-status">N/A</small></div>
-    </div>
-
-    <div class="status-grid status-grid-2">
-      <div class="status-card"><h4>${t('Dash_Latency_Badge', 'Latência')}</h4><strong id="latency-badge" class="text-muted">N/A</strong><small>HPET / Dynamic Tick</small></div>
-      <div class="status-card"><h4>${t('Dash_Games_Card', 'Esports Suite')}</h4><strong id="games-summary">N/A</strong><small>CS2 / Valorant / LoL / PoE</small></div>
-    </div>
-
     <div class="hero quick-boost-card">
       <h2>${t('Dashboard_QuickBoost_Title', 'Otimização de Gravação de Jogo')}</h2>
       <div class="actions quick-boost-actions">
@@ -36,6 +24,18 @@ export async function renderDashboard(host: HTMLElement): Promise<void> {
       </div>
       <p class="subtitle">${t('Dashboard_QuickBoost_Desc', 'Cria ponto de restauração e desativa gravação em segundo plano. Não altera plano de energia, DNS ou serviços.')}</p>
       <div class="progress"><div class="progress-bar" id="boost-progress"></div></div>
+    </div>
+
+    <div class="status-grid">
+      <div class="status-card"><h4>${t('Dash_Cpu', 'Processador')}</h4><strong id="tm-cpu" class="text-muted">N/A</strong><small id="tm-cpu-load">N/A</small></div>
+      <div class="status-card"><h4>${t('Dash_Ram', 'Memória')}</h4><strong id="tm-ram" class="text-muted">N/A</strong><div class="mini-bar"><div id="tm-ram-bar"></div></div><small id="tm-ram-pct">N/A</small></div>
+      <div class="status-card"><h4>${t('Dash_Gpu', 'Placa de Vídeo')}</h4><strong id="tm-gpu" class="text-muted">N/A</strong><small id="tm-uptime">N/A</small></div>
+      <div class="status-card"><h4>${t('Dash_Power', 'Plano de Energia')}</h4><strong id="tm-plan" class="text-muted">N/A</strong><small id="hpet-status">N/A</small></div>
+    </div>
+
+    <div class="status-grid status-grid-2">
+      <div class="status-card"><h4>${t('Dash_Latency_Badge', 'Latência')}</h4><strong id="latency-badge" class="text-muted">N/A</strong><small>HPET / Dynamic Tick</small></div>
+      <div class="status-card"><h4>${t('Dash_Games_Card', 'Esports Suite')}</h4><strong id="games-summary">N/A</strong><small>CS2 / Valorant / LoL / PoE</small></div>
     </div>
 
     <div class="card ping-card">

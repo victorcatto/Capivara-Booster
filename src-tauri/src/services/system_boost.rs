@@ -33,7 +33,13 @@ impl SystemBoostService {
         } else {
             &["bcdedit /set useplatformclock true", "bcdedit /deletevalue useplatformtick", "bcdedit /deletevalue disabledynamictick"]
         };
-        for command in commands { executor.execute_cmd(command).await; }
+        for command in commands {
+            let result = executor.execute_cmd(command).await;
+            if result.exit_code != 0 {
+                let detail = if result.stderr.trim().is_empty() { result.stdout.trim() } else { result.stderr.trim() };
+                return Err(format!("falha ao executar '{command}': {detail}"));
+            }
+        }
         let ps = if disable {
             "Get-PnpDevice -FriendlyName '*High precision event timer*' -ErrorAction SilentlyContinue | Disable-PnpDevice -Confirm:$false -ErrorAction SilentlyContinue"
         } else {

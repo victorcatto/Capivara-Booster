@@ -19,6 +19,9 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="canonical" href="https://victorcatto.github.io/Capivara-Booster/" />
   <link rel="icon" href="favicon.ico" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -33,6 +36,7 @@
       <nav class="nav-links" id="nav-links" aria-label="Navegação principal">
         <a href="#recursos" data-i18n="nav_features">Recursos</a>
         <a href="#jogos" data-i18n="nav_games">Jogos</a>
+        <a href="#telemetria" data-i18n="nav_telemetry">Telemetria</a>
         <a href="#novidades" data-i18n="nav_notes">Patch notes</a>
         <a href="#download" data-i18n="nav_download_link">Download</a>
       </nav>
@@ -152,6 +156,123 @@
       </div>
       <div class="center reveal">
         <a class="btn btn-ghost" href="https://github.com/victorcatto/Capivara-Booster#readme" rel="noopener" data-i18n="games_more">Ver lista completa no README</a>
+      </div>
+    </section>
+
+    <section class="section" id="telemetria">
+      <div class="telemetry-header reveal">
+        <div>
+          <p class="kicker" data-i18n="tel_kicker">Telemetria &amp; Hot News</p>
+          <h2 data-i18n="tel_title">Status ao vivo dos servidores &amp; patches</h2>
+          <p class="section-sub" data-i18n="tel_sub">Consultas diretas às APIs públicas da Riot, Data Dragon e Steam/Valve com transparência sobre limites do navegador (CORS e RTT HTTP).</p>
+        </div>
+        <div class="telemetry-controls">
+          <div class="region-switch" role="group" aria-label="Região dos servidores">
+            <button type="button" class="region-btn active" data-region="br">BR / SA</button>
+            <button type="button" class="region-btn" data-region="na">NA</button>
+            <button type="button" class="region-btn" data-region="eu">EU</button>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-refresh-telemetry" data-i18n="tel_refresh">Atualizar agora</button>
+        </div>
+      </div>
+
+      <div class="telemetry-meta reveal">
+        <span class="mono telemetry-timestamp" id="telemetry-updated" data-i18n="tel_loading">Coletando telemetria...</span>
+        <span class="telemetry-disclaimer" data-i18n="tel_disclaimer">Nota: a latência no navegador mede RTT HTTPS aproximado; o app desktop mede TCP/ICMP direto.</span>
+      </div>
+
+      <div class="grid grid-2 telemetry-grid" id="telemetry-grid">
+        <article class="card telemetry-card reveal" data-game="cs2">
+          <div class="telemetry-card-head">
+            <div class="telemetry-game">
+              <img src="icon-cs2.png" alt="" width="32" height="32" loading="lazy" />
+              <div>
+                <h3>Counter-Strike 2</h3>
+                <span class="mono telemetry-appid">Steam AppID 730</span>
+              </div>
+            </div>
+            <span class="status-pill status-loading mono" data-tel-status>--</span>
+          </div>
+          <dl class="telemetry-metrics mono">
+            <div><dt data-i18n="tel_ping">Latência (HTTPS RTT)</dt><dd data-tel-ping>--</dd></div>
+            <div><dt data-i18n="tel_version">Versão / Build</dt><dd data-tel-version>--</dd></div>
+            <div><dt data-i18n="tel_players">Players simultâneos</dt><dd data-tel-players>--</dd></div>
+          </dl>
+          <div class="telemetry-news">
+            <h4 data-i18n="tel_news">Hot News</h4>
+            <ul class="telemetry-news-list" data-tel-news><li>--</li></ul>
+          </div>
+          <p class="telemetry-source mono" data-tel-source></p>
+        </article>
+
+        <article class="card telemetry-card reveal" data-game="lol">
+          <div class="telemetry-card-head">
+            <div class="telemetry-game">
+              <img src="icon-lol.png" alt="" width="32" height="32" loading="lazy" />
+              <div>
+                <h3>League of Legends</h3>
+                <span class="mono telemetry-appid" data-tel-shard>Riot · BR1</span>
+              </div>
+            </div>
+            <span class="status-pill status-loading mono" data-tel-status>--</span>
+          </div>
+          <dl class="telemetry-metrics mono">
+            <div><dt data-i18n="tel_ping">Latência (HTTPS RTT)</dt><dd data-tel-ping>--</dd></div>
+            <div><dt data-i18n="tel_version">Patch atual</dt><dd data-tel-version>--</dd></div>
+            <div><dt data-i18n="tel_players">Players simultâneos</dt><dd data-tel-players>--</dd></div>
+          </dl>
+          <div class="telemetry-news">
+            <h4 data-i18n="tel_news">Hot News</h4>
+            <ul class="telemetry-news-list" data-tel-news><li>--</li></ul>
+          </div>
+          <p class="telemetry-source mono" data-tel-source></p>
+        </article>
+
+        <article class="card telemetry-card reveal" data-game="valorant">
+          <div class="telemetry-card-head">
+            <div class="telemetry-game">
+              <span class="telemetry-emoji" aria-hidden="true">🎯</span>
+              <div>
+                <h3>VALORANT</h3>
+                <span class="mono telemetry-appid" data-tel-shard>Riot · BR</span>
+              </div>
+            </div>
+            <span class="status-pill status-loading mono" data-tel-status>--</span>
+          </div>
+          <dl class="telemetry-metrics mono">
+            <div><dt data-i18n="tel_ping">Latência (HTTPS RTT)</dt><dd data-tel-ping>--</dd></div>
+            <div><dt data-i18n="tel_version">Versão / Build</dt><dd data-tel-version>--</dd></div>
+            <div><dt data-i18n="tel_players">Players simultâneos</dt><dd data-tel-players>--</dd></div>
+          </dl>
+          <div class="telemetry-news">
+            <h4 data-i18n="tel_news">Hot News</h4>
+            <ul class="telemetry-news-list" data-tel-news><li>--</li></ul>
+          </div>
+          <p class="telemetry-source mono" data-tel-source></p>
+        </article>
+
+        <article class="card telemetry-card reveal" data-game="poe2">
+          <div class="telemetry-card-head">
+            <div class="telemetry-game">
+              <span class="telemetry-emoji" aria-hidden="true">💀</span>
+              <div>
+                <h3>Path of Exile 2</h3>
+                <span class="mono telemetry-appid">Steam AppID 2694490</span>
+              </div>
+            </div>
+            <span class="status-pill status-loading mono" data-tel-status>--</span>
+          </div>
+          <dl class="telemetry-metrics mono">
+            <div><dt data-i18n="tel_ping">Latência (HTTPS RTT)</dt><dd data-tel-ping>--</dd></div>
+            <div><dt data-i18n="tel_version">Versão / Patch</dt><dd data-tel-version>--</dd></div>
+            <div><dt data-i18n="tel_players">Players (Steam)</dt><dd data-tel-players>--</dd></div>
+          </dl>
+          <div class="telemetry-news">
+            <h4 data-i18n="tel_news">Hot News</h4>
+            <ul class="telemetry-news-list" data-tel-news><li>--</li></ul>
+          </div>
+          <p class="telemetry-source mono" data-tel-source></p>
+        </article>
       </div>
     </section>
 

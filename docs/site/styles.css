@@ -273,11 +273,11 @@ body {
 .section { max-width: 1160px; margin: 0 auto; padding: 64px 24px; }
 .section-alt {
   max-width: none;
+  padding: 64px max(24px, calc((100% - 1112px) / 2));
   background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
 }
-.section-alt > * { max-width: 1160px; margin-left: auto; margin-right: auto; }
 
 .kicker {
   color: var(--mint);
@@ -535,11 +535,12 @@ body {
   .hero-cta .btn { width: 100%; }
   .dl-actions .btn { width: 100%; }
   .section { padding: 48px 18px; }
+  .section-alt { padding: 48px 18px; }
   .hero-stats { flex-wrap: wrap; gap: 16px; }
 }
 
 @media (max-width: 380px) {
-  .section { padding: 44px 14px; }
+  .section, .section-alt { padding: 44px 14px; }
   .hero-inner { padding-left: 14px; padding-right: 14px; }
   .nav-inner { padding-left: 14px; padding-right: 14px; }
 }

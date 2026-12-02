@@ -368,19 +368,91 @@ body {
 
 .notes { display: grid; gap: 16px; }
 .note {
+  max-width: 100%;
+  overflow: hidden;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: var(--card);
-  padding: 22px;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+  backdrop-filter: blur(10px);
+  padding: 24px;
 }
-.note-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
-.note-version { font-family: var(--mono); color: var(--mint); font-weight: 800; }
+.note-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.note-title-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.note-version { font-family: var(--mono); color: var(--mint); font-size: 18px; font-weight: 800; }
+.note-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--volt);
+  background: rgba(0, 209, 255, 0.12);
+  border: 1px solid rgba(0, 209, 255, 0.3);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
 .note-date { font-family: var(--mono); color: var(--muted); font-size: 12px; }
-.note-download { margin-left: auto; color: var(--volt); font-size: 13px; font-weight: 700; }
+.note-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+.note-link,
+.note-download {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.note-link {
+  color: var(--text);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+}
+.note-link:hover { border-color: var(--volt); color: var(--volt); }
+.note-download {
+  color: #04141A;
+  background: linear-gradient(90deg, var(--mint), var(--volt));
+}
+.note-download:hover { opacity: 0.92; }
 .note-title { margin: 0 0 10px; }
-.note-body { font-family: var(--mono); font-size: 12.5px; color: #C9D4E0; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
-.note { max-width: 100%; overflow: hidden; }
-.note-body ul { padding-left: 18px; }
+.note-body {
+  font-family: var(--font);
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: #D5E0EC;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.note-body p { margin: 0 0 10px; }
+.note-body ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.note-body ul li {
+  position: relative;
+  padding-left: 20px;
+}
+.note-body ul li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 8px rgba(0, 229, 153, 0.45);
+}
 
 /* Download */
 .dl-card {

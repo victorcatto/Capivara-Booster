@@ -1,9 +1,9 @@
 {
-  "version": "3.0.6",
+  "version": "3.0.7",
   "releaseDate": "2026-12-02",
-  "title": "Capivara Booster v3.0.6 (Rust Edition)",
-  "changelog": "# Capivara Booster v3.0.6\r\n\r\n## PT-BR\r\n- Adiciona níveis Seguro e Avançado aos pacotes do Debloat, com seleção recomendada dos itens seguros.\r\n- Bloqueia a remoção de pacotes Xbox quando o detector do aplicativo encontra jogos competitivos instalados.\r\n- Adiciona snapshot por lote e ação de rollback para tentar restaurar os pacotes selecionados; falhas parciais preservam o snapshot e informam quais pacotes não foram restaurados.\r\n- Corrige a restauração de pacotes UWP para validar a disponibilidade do manifesto e o resultado do processo.\r\n- Corrige o ajuste de inicialização para informar falhas reais e tolerar valores que já não existam.\r\n\r\n## EN-US\r\n- Adds Safe and Advanced levels to Debloat packages, with recommended selection of safe items.\r\n- Blocks Xbox package removal when the app detects installed competitive games.\r\n- Adds per-batch snapshots and a rollback action to attempt restoring selected packages; partial failures preserve the snapshot and report packages that were not restored.\r\n- Fixes UWP package restoration by validating manifest availability and process results.\r\n- Fixes the boot configuration tweak to report real failures and tolerate values that are already absent.\r\n",
-  "installerUrl": "https://github.com/victorcatto/Capivara-Booster/releases/download/v3.0.6/CapivaraBooster-Setup-v3.0.6.exe",
-  "sha256": "A84EAC40E1140E7C90F194E3B4E2C6BD33BC053E22BAE11DF09F93F5FFA1AE96",
+  "title": "Capivara Booster v3.0.7 (Rust Edition)",
+  "changelog": "# Capivara Booster v3.0.7\r\n\r\n## PT-BR\r\n- Faz o atualizador baixar automaticamente o instalador verificado por SHA-256 do GitHub assim que uma nova versão é detectada.\r\n- Adiciona botão clicável diretamente no console de atividade para instalar a atualização baixada e reiniciar o aplicativo.\r\n- Corrige o posicionamento visual do aviso flutuante de atualização e remove a verificação duplicada na inicialização.\r\n\r\n## EN-US\r\n- Automatically downloads the SHA-256 verified installer from GitHub as soon as a new version is detected.\r\n- Adds a clickable button directly in the activity console to install the downloaded update and restart the app.\r\n- Fixes the floating update popup styling and removes the duplicate update check on startup.\r\n",
+  "installerUrl": "https://github.com/victorcatto/Capivara-Booster/releases/download/v3.0.7/CapivaraBooster-Setup-v3.0.7.exe",
+  "sha256": "0227354340FABB3025C8DE8411D65D9A023DA5F27FABE90596B5D55BFAA1A039",
   "mandatory": false
 }

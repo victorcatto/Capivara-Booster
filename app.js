@@ -6,6 +6,7 @@ const I18N = {
   "pt-BR": {
     nav_features: "Recursos",
     nav_games: "Jogos",
+    nav_telemetry: "Telemetria",
     nav_notes: "Patch notes",
     nav_download_link: "Download",
     nav_download: "Baixar grátis",
@@ -63,11 +64,22 @@ const I18N = {
     a5: "Sim, o login é obrigatório. Cadastro com provedores populares como Gmail, Outlook e Yahoo.",
     footer_safe: "Compatível com Windows 10 e 11 64 bits. O app nunca desativa antivírus nem mexe no Vanguard. Tudo com backup e reversão.",
     footer_releases: "Releases",
-    footer_docs: "Documentação"
+    footer_docs: "Documentação",
+    tel_kicker: "Telemetria & Hot News",
+    tel_title: "Status ao vivo dos servidores & patches",
+    tel_sub: "Consultas diretas às APIs públicas da Riot, Data Dragon e Steam/Valve com transparência sobre limites do navegador (CORS e RTT HTTP).",
+    tel_refresh: "Atualizar agora",
+    tel_loading: "Coletando telemetria...",
+    tel_disclaimer: "Nota: a latência no navegador mede RTT HTTPS aproximado; o app desktop mede TCP/ICMP direto.",
+    tel_ping: "Latência (HTTPS RTT)",
+    tel_version: "Versão / Patch",
+    tel_players: "Players simultâneos",
+    tel_news: "Hot News"
   },
   "en-US": {
     nav_features: "Features",
     nav_games: "Games",
+    nav_telemetry: "Telemetry",
     nav_notes: "Patch notes",
     nav_download_link: "Download",
     nav_download: "Download free",
@@ -125,7 +137,17 @@ const I18N = {
     a5: "Yes, login is required. Sign up with popular providers such as Gmail, Outlook and Yahoo.",
     footer_safe: "Compatible with Windows 10 and 11 64-bit. The app never disables antivirus nor touches Vanguard. Everything with backup and revert.",
     footer_releases: "Releases",
-    footer_docs: "Docs"
+    footer_docs: "Docs",
+    tel_kicker: "Telemetry & Hot News",
+    tel_title: "Live server status & patch feed",
+    tel_sub: "Direct queries to public Riot, Data Dragon and Steam/Valve APIs with full transparency on browser limits (CORS and HTTPS RTT).",
+    tel_refresh: "Refresh now",
+    tel_loading: "Collecting telemetry...",
+    tel_disclaimer: "Note: browser latency measures approximate HTTPS RTT; the desktop app measures direct TCP/ICMP.",
+    tel_ping: "Latency (HTTPS RTT)",
+    tel_version: "Version / Patch",
+    tel_players: "Concurrent players",
+    tel_news: "Hot News"
   }
 };
 
@@ -144,6 +166,7 @@ function applyLang(next) {
   document.getElementById("lang-en").classList.toggle("active", lang === "en-US");
   try { localStorage.setItem("capivara-lang", lang); } catch (e) {}
   renderNotes(lastReleases);
+  if (typeof renderTelemetryCache === "function") renderTelemetryCache();
 }
 
 document.getElementById("lang-pt").addEventListener("click", () => applyLang("pt-BR"));
@@ -265,7 +288,7 @@ function pickLangBlock(body) {
   const out = [];
   let block = null;
   for (const line of lines) {
-    const header = line.match(/^\[?(EN-US|PT-BR|EN|PT)\]?[:.]?\s*$/i);
+    const header = line.match(/^(?:#{1,3}\s*)?\[?(EN-US|PT-BR|EN|PT)\]?[:.]?\s*$/i);
     if (header) {
       block = header[1].toUpperCase().startsWith("EN") ? "EN" : "PT";
       continue;
@@ -399,3 +422,248 @@ const browser = navigator.language || "pt-BR";
 applyLang(saved || (browser.toLowerCase().startsWith("pt") ? "pt-BR" : "en-US"));
 observeReveals();
 loadReleases();
+
+/* Telemetria em Tempo Real & Hot News */
+const REGION_CONFIG = {
+  br: { lol: "br1", val: "br", label: "BR / SA", probe: "https://lol.secure.dyn.riotcdn.net/channels/public/x/status/br1.json" },
+  na: { lol: "na1", val: "na", label: "NA", probe: "https://lol.secure.dyn.riotcdn.net/channels/public/x/status/na1.json" },
+  eu: { lol: "euw1", val: "eu", label: "EU", probe: "https://lol.secure.dyn.riotcdn.net/channels/public/x/status/euw1.json" }
+};
+
+let activeRegion = "br";
+const telemetryCache = {};
+
+function animateMetric(el, text) {
+  if (!el) return;
+  el.textContent = text;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  el.classList.remove("metric-flash");
+  void el.offsetWidth;
+  el.classList.add("metric-flash");
+}
+
+async function fetchWithTimeout(url, options = {}, ms = 6500) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { ...options, signal: ctrl.signal, cache: "no-store" });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchJson(url) {
+  const res = await fetchWithTimeout(url);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+
+async function fetchSteamJson(steamUrl) {
+  try {
+    return await fetchJson(steamUrl);
+  } catch (_) {
+    const proxied = "https://api.allorigins.win/raw?url=" + encodeURIComponent(steamUrl);
+    return fetchJson(proxied);
+  }
+}
+
+async function probeHttpsRtt(url) {
+  const samples = [];
+  for (let i = 0; i < 2; i++) {
+    const t0 = performance.now();
+    try {
+      await fetchWithTimeout(url + (url.includes("?") ? "&" : "?") + "_t=" + Date.now() + i, { mode: "no-cors" }, 4500);
+      samples.push(Math.round(performance.now() - t0));
+    } catch (_) {}
+  }
+  if (samples.length === 0) return null;
+  samples.sort((a, b) => a - b);
+  return samples[0];
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[<>&"]/g, (ch) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;" }[ch]));
+}
+
+function setCardData(game, data) {
+  telemetryCache[game] = data;
+  const card = document.querySelector('.telemetry-card[data-game="' + game + '"]');
+  if (!card) return;
+  const isPt = lang === "pt-BR";
+  const statusEl = card.querySelector("[data-tel-status]");
+  if (statusEl) {
+    statusEl.className = "status-pill mono " + data.statusClass;
+    statusEl.textContent = isPt ? data.statusPt : data.statusEn;
+  }
+  const shardEl = card.querySelector("[data-tel-shard]");
+  if (shardEl && data.shard) shardEl.textContent = data.shard;
+  animateMetric(card.querySelector("[data-tel-ping]"), data.ping);
+  animateMetric(card.querySelector("[data-tel-version]"), isPt ? data.versionPt : data.versionEn);
+  animateMetric(card.querySelector("[data-tel-players]"), isPt ? data.playersPt : data.playersEn);
+  const newsEl = card.querySelector("[data-tel-news]");
+  if (newsEl) {
+    const items = isPt ? data.newsPt : data.newsEn;
+    newsEl.innerHTML = items.map((item) =>
+      "<li><a href='" + escapeHtml(item.url) + "' target='_blank' rel='noopener noreferrer'>" + escapeHtml(item.title) + "</a></li>"
+    ).join("");
+  }
+  const srcEl = card.querySelector("[data-tel-source]");
+  if (srcEl) srcEl.textContent = isPt ? data.sourcePt : data.sourceEn;
+}
+
+function renderTelemetryCache() {
+  Object.keys(telemetryCache).forEach((g) => setCardData(g, telemetryCache[g]));
+}
+
+function formatPlayers(n) {
+  return typeof n === "number" && Number.isFinite(n) ? n.toLocaleString(lang === "pt-BR" ? "pt-BR" : "en-US") : null;
+}
+
+async function fetchSteamTelemetry(game, appId, fallbackUrl, fallbackLabelPt, fallbackLabelEn) {
+  const [playersRes, newsRes, rtt] = await Promise.allSettled([
+    fetchSteamJson("https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid=" + appId),
+    fetchSteamJson("https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=" + appId + "&count=3&maxlength=120"),
+    probeHttpsRtt("https://store.steampowered.com/favicon.ico")
+  ]);
+
+  const count = playersRes.status === "fulfilled" ? playersRes.value?.response?.player_count : null;
+  const formatted = formatPlayers(count);
+  const items = newsRes.status === "fulfilled" ? (newsRes.value?.appnews?.newsitems || []) : [];
+  const latestTitle = items[0]?.title || null;
+  const pingMs = rtt.status === "fulfilled" ? rtt.value : null;
+
+  const newsList = items.length > 0
+    ? items.slice(0, 2).map((n) => ({ title: n.title, url: n.url }))
+    : [{ title: fallbackLabelPt, url: fallbackUrl }];
+  const newsListEn = items.length > 0
+    ? items.slice(0, 2).map((n) => ({ title: n.title, url: n.url }))
+    : [{ title: fallbackLabelEn, url: fallbackUrl }];
+
+  setCardData(game, {
+    statusClass: items.length > 0 || formatted ? "status-online" : "status-warn",
+    statusPt: items.length > 0 || formatted ? "Online" : "Parcial (CORS)",
+    statusEn: items.length > 0 || formatted ? "Online" : "Partial (CORS)",
+    ping: pingMs !== null ? "~" + pingMs + " ms" : "N/A",
+    versionPt: latestTitle ? latestTitle.slice(0, 32) : "Ver Steam News",
+    versionEn: latestTitle ? latestTitle.slice(0, 32) : "See Steam News",
+    playersPt: formatted || "Bloqueado (CORS)",
+    playersEn: formatted || "Blocked (CORS)",
+    newsPt: newsList,
+    newsEn: newsListEn,
+    sourcePt: game === "poe2" ? "Fonte: Steam Web API (somente PC Steam; cliente GGG/consoles não inclusos)" : "Fonte: Steam Web API (AppID " + appId + ")",
+    sourceEn: game === "poe2" ? "Source: Steam Web API (Steam PC only; GGG standalone/consoles excluded)" : "Source: Steam Web API (AppID " + appId + ")"
+  });
+}
+
+async function fetchLolTelemetry(regionKey) {
+  const cfg = REGION_CONFIG[regionKey];
+  const statusUrl = "https://lol.secure.dyn.riotcdn.net/channels/public/x/status/" + cfg.lol + ".json";
+  const [statusRes, verRes, rtt] = await Promise.allSettled([
+    fetchJson(statusUrl),
+    fetchJson("https://ddragon.leagueoflegends.com/api/versions.json"),
+    probeHttpsRtt(statusUrl)
+  ]);
+
+  const statusData = statusRes.status === "fulfilled" ? statusRes.value : null;
+  const incidents = statusData?.incidents || [];
+  const maints = statusData?.maintenances || [];
+  const hasWarn = incidents.length > 0 || maints.length > 0;
+  const versions = verRes.status === "fulfilled" && Array.isArray(verRes.value) ? verRes.value : [];
+  const pingMs = rtt.status === "fulfilled" ? rtt.value : null;
+
+  const notices = [...incidents, ...maints].slice(0, 2).map((item) => {
+    const titleObj = (item.titles || []).find((x) => x.locale === "pt_BR" || x.locale === "en_US") || item.titles?.[0];
+    return { title: titleObj?.content || "Riot Service Notice", url: "https://status.riotgames.com/lol?region=" + cfg.lol };
+  });
+
+  const fallbackNewsPt = [{ title: "Notas de Atualização oficiais do League of Legends", url: "https://www.leagueoflegends.com/pt-br/news/game-updates/" }];
+  const fallbackNewsEn = [{ title: "Official League of Legends Patch Notes", url: "https://www.leagueoflegends.com/en-us/news/game-updates/" }];
+
+  setCardData("lol", {
+    shard: "Riot · " + cfg.lol.toUpperCase(),
+    statusClass: !statusData ? "status-warn" : (hasWarn ? "status-warn" : "status-online"),
+    statusPt: !statusData ? "Indisponível" : (hasWarn ? "Com avisos" : "Online"),
+    statusEn: !statusData ? "Unavailable" : (hasWarn ? "Notices" : "Online"),
+    ping: pingMs !== null ? "~" + pingMs + " ms" : "N/A",
+    versionPt: versions[0] || "Indisponível",
+    versionEn: versions[0] || "Unavailable",
+    playersPt: "API pública N/A",
+    playersEn: "Public API N/A",
+    newsPt: notices.length > 0 ? notices : fallbackNewsPt,
+    newsEn: notices.length > 0 ? notices : fallbackNewsEn,
+    sourcePt: "Fonte: Riot Status API + Data Dragon (Riot não divulga players simultâneos)",
+    sourceEn: "Source: Riot Status API + Data Dragon (Riot does not expose live player count)"
+  });
+}
+
+async function fetchValorantTelemetry(regionKey) {
+  const cfg = REGION_CONFIG[regionKey];
+  const statusUrl = "https://valorant.secure.dyn.riotcdn.net/channels/public/x/status/" + cfg.val + ".json";
+  const [statusRes, verRes, rtt] = await Promise.allSettled([
+    fetchJson(statusUrl),
+    fetchJson("https://valorant-api.com/v1/version"),
+    probeHttpsRtt(statusUrl)
+  ]);
+
+  const statusData = statusRes.status === "fulfilled" ? statusRes.value : null;
+  const incidents = statusData?.incidents || [];
+  const maints = statusData?.maintenances || [];
+  const hasWarn = incidents.length > 0 || maints.length > 0;
+  const verStr = verRes.status === "fulfilled" ? (verRes.value?.data?.riotClientVersion || verRes.value?.data?.version) : null;
+  const pingMs = rtt.status === "fulfilled" ? rtt.value : null;
+
+  const notices = [...incidents, ...maints].slice(0, 2).map((item) => {
+    const titleObj = (item.titles || []).find((x) => x.locale === "pt_BR" || x.locale === "en_US") || item.titles?.[0];
+    return { title: titleObj?.content || "Riot Service Notice", url: "https://status.riotgames.com/valorant?region=" + cfg.val };
+  });
+
+  const fallbackNewsPt = [{ title: "Notas da Atualização oficiais do VALORANT", url: "https://playvalorant.com/pt-br/news/game-updates/" }];
+  const fallbackNewsEn = [{ title: "Official VALORANT Patch Notes", url: "https://playvalorant.com/en-us/news/game-updates/" }];
+
+  setCardData("valorant", {
+    shard: "Riot · " + cfg.val.toUpperCase(),
+    statusClass: !statusData ? "status-warn" : (hasWarn ? "status-warn" : "status-online"),
+    statusPt: !statusData ? "Indisponível" : (hasWarn ? "Com avisos" : "Online"),
+    statusEn: !statusData ? "Unavailable" : (hasWarn ? "Notices" : "Online"),
+    ping: pingMs !== null ? "~" + pingMs + " ms" : "N/A",
+    versionPt: verStr ? verStr.split("-").slice(0, 2).join("-") : "Indisponível",
+    versionEn: verStr ? verStr.split("-").slice(0, 2).join("-") : "Unavailable",
+    playersPt: "API pública N/A",
+    playersEn: "Public API N/A",
+    newsPt: notices.length > 0 ? notices : fallbackNewsPt,
+    newsEn: notices.length > 0 ? notices : fallbackNewsEn,
+    sourcePt: "Fonte: Riot Status API + valorant-api.com (Riot não divulga players simultâneos)",
+    sourceEn: "Source: Riot Status API + valorant-api.com (Riot does not expose live player count)"
+  });
+}
+
+async function loadTelemetry() {
+  const btn = document.getElementById("btn-refresh-telemetry");
+  const tsEl = document.getElementById("telemetry-updated");
+  if (btn) btn.disabled = true;
+  if (tsEl) tsEl.textContent = I18N[lang].tel_loading;
+
+  await Promise.allSettled([
+    fetchSteamTelemetry("cs2", 730, "https://store.steampowered.com/news/app/730", "Ver últimas notas do CS2 na Steam", "See latest CS2 news on Steam"),
+    fetchLolTelemetry(activeRegion),
+    fetchValorantTelemetry(activeRegion),
+    fetchSteamTelemetry("poe2", 2694490, "https://pathofexile2.com/news", "Ver últimas notícias do Path of Exile 2", "See latest Path of Exile 2 news")
+  ]);
+
+  if (tsEl) {
+    const now = new Date().toLocaleTimeString(lang === "pt-BR" ? "pt-BR" : "en-US");
+    tsEl.textContent = (lang === "pt-BR" ? "Atualizado às " : "Updated at ") + now + " (" + REGION_CONFIG[activeRegion].label + ")";
+  }
+  if (btn) btn.disabled = false;
+}
+
+document.querySelectorAll(".region-btn").forEach((b) => {
+  b.addEventListener("click", () => {
+    activeRegion = b.getAttribute("data-region") || "br";
+    document.querySelectorAll(".region-btn").forEach((x) => x.classList.toggle("active", x === b));
+    loadTelemetry();
+  });
+});
+
+document.getElementById("btn-refresh-telemetry")?.addEventListener("click", () => loadTelemetry());
+loadTelemetry();

@@ -1,42 +1,42 @@
 [
   {
-    "tag": "v3.0.3",
-    "name": "Capivara Booster v3.0.3 (Rust Edition)",
-    "date": "2026-12-01",
-    "url": "https://github.com/victorcatto/Capivara-Booster/releases/tag/v3.0.3",
-    "installer": "https://github.com/victorcatto/Capivara-Booster/releases/download/v3.0.3/CapivaraBooster-Setup.exe",
+    "tag": "v3.0.7",
+    "name": "Capivara Booster v3.0.7 (Rust Edition)",
+    "date": "2026-12-02",
+    "url": "https://github.com/victorcatto/Capivara-Booster/releases/tag/v3.0.7",
+    "installer": "https://github.com/victorcatto/Capivara-Booster/releases/download/v3.0.7/CapivaraBooster-Setup.exe",
     "notes": [
-      "# Capivara Booster v3.0.3\r",
+      "# Capivara Booster v3.0.7\r",
       "## PT-BR\r",
-      "- Corrige o Quick Boost: exige sessão autenticada, valida o ponto de restauração e não declara sucesso quando uma etapa falha.\r",
-      "- Corrige o rótulo da aba Rede, inclusive quando a tradução do pacote estiver ausente.\r",
-      "- Fortalece o atualizador com manifesto validado, URL oficial HTTPS, SHA-256 obrigatório, limites de tamanho, download temporário e erros recuperáveis.\r",
-      "- Corrige a publicação do manifesto para que a release e o instalador existam antes de atualizar a versão servida pelo branch principal.\r",
+      "- Faz o atualizador baixar automaticamente o instalador verificado por SHA-256 do GitHub assim que uma nova versão é detectada.\r",
+      "- Adiciona botão clicável diretamente no console de atividade para instalar a atualização baixada e reiniciar o aplicativo.\r",
+      "- Corrige o posicionamento visual do aviso flutuante de atualização e remove a verificação duplicada na inicialização.\r",
       "## EN-US\r",
-      "- Fixes Quick Boost: requires an authenticated session, validates restore-point creation, and never reports success when a step fails.\r",
-      "- Fixes the Network tab label, including when a packaged translation is missing.\r",
-      "- Hardens the updater with manifest validation, an official HTTPS URL, required SHA-256 verification, size limits, temporary downloads, and recoverable errors.\r",
-      "- Publishes the release and installer before updating the manifest served from the main branch.\r"
+      "- Automatically downloads the SHA-256 verified installer from GitHub as soon as a new version is detected.\r",
+      "- Adds a clickable button directly in the activity console to install the downloaded update and restart the app.\r",
+      "- Fixes the floating update popup styling and removes the duplicate update check on startup.\r"
     ]
   },
   {
-    "tag": "v3.0.2",
-    "name": "Capivara Booster v3.0.2 (Rust Edition)",
-    "date": "2026-11-30",
-    "url": "https://github.com/victorcatto/Capivara-Booster/releases/tag/v3.0.2",
-    "installer": "https://github.com/victorcatto/Capivara-Booster/releases/download/v3.0.2/CapivaraBooster-Setup.exe",
+    "tag": "v3.0.6",
+    "name": "Capivara Booster v3.0.6 (Rust Edition)",
+    "date": "2026-12-02",
+    "url": "https://github.com/victorcatto/Capivara-Booster/releases/tag/v3.0.6",
+    "installer": "https://github.com/victorcatto/Capivara-Booster/releases/download/v3.0.6/CapivaraBooster-Setup.exe",
     "notes": [
-      "## Capivara Booster v3.0.0 (Major Release)\r",
-      "### PT-BR\r",
-      "- **Rollback Transacional (`v3.0.0`):** Snapshot automático em `snapshots/v3_pre_apply.json` (incluindo plano de energia original) e botão **Restaurar Padrão (v3.0.0)** para reverter chaves de registro, arquivos `.ini`/`.cfg`, plano de energia e limpar resquícios legados da v2.5.0.\r",
-      "- **Detecção Dinâmica de Hardware:** Topologia completa de CPU (núcleos físicos/lógicos, SMT, detecção híbrida P-Cores/E-Cores), arquitetura e VRAM da GPU (NVIDIA Pascal/Turing/Ampere/Ada/Blackwell, AMD RDNA, Intel Arc) e tipo de disco (`NVMe` / `SSD` / `HDD`).\r",
-      "- **Módulo League of Legends Refatorado:** Detecção multi-origem em cascata (metadados YAML/JSON da Riot, registro Uninstall, `RiotClientInstalls.json` e varredura de drives), diferenciação entre `LeagueClientUx.exe` e `Game\\League of Legends.exe`, prioridade exclusiva no executável da partida, preservação total do **Riot Vanguard (`vgc` / `vgk.sys`)** e otimização de `Config\\game.cfg`.\r",
-      "- **Counter-Strike 2 (Source 2):** Plano *Ultimate Performance* com `CPMINCORES=100` e `PROCTHROTTLEMIN=100` em AC/Desktop, `NtSetTimerResolution` nativo via FFI (`ntdll.dll`) sem overhead de PowerShell e compatibilidade estrita com VAC / FACEIT / Gamers Club.\r",
-      "### EN-US\r",
-      "- **Transactional Rollback (`v3.0.0`):** Automatic pre-apply snapshot in `snapshots/v3_pre_apply.json` (including active power plan GUID) plus **Restore Defaults (v3.0.0)** to revert registry keys, `.ini`/`.cfg` files, power scheme and clean up legacy v2.5.0 remnants.\r",
-      "- **Dynamic Hardware Detection:** Full CPU topology (physical/logical cores, SMT, hybrid P/E-Core detection), GPU architecture & VRAM, and storage type (`NVMe` / `SSD` / `HDD`).\r",
-      "- **League of Legends Overhaul:** Multi-source cascade detection (Riot YAML/JSON metadata, Uninstall registry, `RiotClientInstalls.json`, drive scan), strict separation of `LeagueClientUx.exe` vs `Game\\League of Legends.exe`, exclusive match-binary priority, strict **Riot Vanguard (`vgc` / `vgk.sys`)** preservation, and `Config\\game.cfg` optimization.\r",
-      "- **Counter-Strike 2 (Source 2):** *Ultimate Performance* with `CPMINCORES=100` and `PROCTHROTTLEMIN=100` on AC/Desktop, native `ntdll!NtSetTimerResolution` FFI (0.5ms) without PowerShell overhead, and full VAC / FACEIT / Gamers Club compatibility.\r"
+      "# Capivara Booster v3.0.6\r",
+      "## PT-BR\r",
+      "- Adiciona níveis Seguro e Avançado aos pacotes do Debloat, com seleção recomendada dos itens seguros.\r",
+      "- Bloqueia a remoção de pacotes Xbox quando o detector do aplicativo encontra jogos competitivos instalados.\r",
+      "- Adiciona snapshot por lote e ação de rollback para tentar restaurar os pacotes selecionados; falhas parciais preservam o snapshot e informam quais pacotes não foram restaurados.\r",
+      "- Corrige a restauração de pacotes UWP para validar a disponibilidade do manifesto e o resultado do processo.\r",
+      "- Corrige o ajuste de inicialização para informar falhas reais e tolerar valores que já não existam.\r",
+      "## EN-US\r",
+      "- Adds Safe and Advanced levels to Debloat packages, with recommended selection of safe items.\r",
+      "- Blocks Xbox package removal when the app detects installed competitive games.\r",
+      "- Adds per-batch snapshots and a rollback action to attempt restoring selected packages; partial failures preserve the snapshot and report packages that were not restored.\r",
+      "- Fixes UWP package restoration by validating manifest availability and process results.\r",
+      "- Fixes the boot configuration tweak to report real failures and tolerate values that are already absent.\r"
     ]
   }
 ]

@@ -145,6 +145,30 @@ export function addLog(msg: string): void {
   list.scrollTop = list.scrollHeight;
 }
 
+export function addLogAction(
+  msg: string,
+  actionLabel: string,
+  onClick: (btn: HTMLButtonElement) => void | Promise<void>
+): HTMLButtonElement | null {
+  const list = el<HTMLDivElement>('#console-list');
+  if (!list) return null;
+  const line = document.createElement('div');
+  line.className = 'log-line log-action-line';
+  const text = document.createElement('span');
+  text.textContent = msg;
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'log-action-btn';
+  btn.textContent = actionLabel;
+  btn.addEventListener('click', () => { void onClick(btn); });
+  line.appendChild(text);
+  line.appendChild(btn);
+  list.appendChild(line);
+  while (list.children.length > 80) list.firstElementChild?.remove();
+  list.scrollTop = list.scrollHeight;
+  return btn;
+}
+
 /// Log destacado de conclusão: linha "OK" em verde para o usuário.
 export function logCompletion(label: string): void {
   const list = el<HTMLDivElement>('#console-list');

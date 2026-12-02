@@ -60,8 +60,20 @@ impl UpdateService {
         if parse_version(&manifest.version)? > current { Ok(Some(manifest)) } else { Ok(None) }
     }
 
-    pub async fn download_and_apply(&self, manifest: &VersionManifest) -> Result<DownloadOutcome, String> {
+    pub async fn download_only(&self, manifest: &VersionManifest) -> Result<DownloadOutcome, String> {
         validate_manifest(manifest)?;
+        let downloads = dirs_downloads().ok_or("não foi possível localizar a pasta Downloads")?;
+        tokio::fs::create_dir_all(&downloads).await
+            .map_err(|e| format!("não foi possível preparar a pasta Downloads: {e}"))?;
+        let final_path = downloads.join(format!("CapivaraBooster-Setup-v{}.exe", manifest.version));
+        if let Some(existing_size) = verify_existing_file(&final_path, &manifest.sha256).await {
+            return Ok(DownloadOutcome {
+                bytes_downloaded: existing_size,
+                installer_path: final_path.display().to_string(),
+                launched: false,
+            });
+        }
+
         let client = reqwest::Client::builder()
             .user_agent("CapivaraBooster-Updater/3")
             .connect_timeout(Duration::from_secs(15))
@@ -82,11 +94,7 @@ impl UpdateService {
             }
         }
 
-        let downloads = dirs_downloads().ok_or("não foi possível localizar a pasta Downloads")?;
-        tokio::fs::create_dir_all(&downloads).await
-            .map_err(|e| format!("não foi possível preparar a pasta Downloads: {e}"))?;
         let install_id = uuid::Uuid::new_v4();
-        let final_path = downloads.join(format!("CapivaraBooster-Setup-v{}-{install_id}.exe", manifest.version));
         let temp_path = downloads.join(format!("CapivaraBooster-Setup-v{}-{install_id}.part", manifest.version));
         let mut file = tokio::fs::OpenOptions::new().write(true).create_new(true).open(&temp_path).await
             .map_err(|e| format!("não foi possível criar o arquivo temporário do instalador: {e}"))?;
@@ -115,10 +123,16 @@ impl UpdateService {
                 let _ = std::fs::remove_file(&temp_path);
                 format!("não foi possível concluir o arquivo do instalador: {e}")
             })?;
+        Ok(DownloadOutcome { bytes_downloaded, installer_path: final_path.display().to_string(), launched: false })
+    }
+
+    pub async fn download_and_apply(&self, manifest: &VersionManifest) -> Result<DownloadOutcome, String> {
+        let outcome = self.download_only(manifest).await?;
+        let final_path = PathBuf::from(&outcome.installer_path);
         let launched = launch_elevated(&final_path).await.map_err(|e| {
             format!("{e}. O instalador validado continua disponível em {}", final_path.display())
         })?;
-        Ok(DownloadOutcome { bytes_downloaded, installer_path: final_path.display().to_string(), launched })
+        Ok(DownloadOutcome { bytes_downloaded: outcome.bytes_downloaded, installer_path: outcome.installer_path, launched })
     }
 }
 
@@ -163,6 +177,17 @@ fn validate_manifest(manifest: &VersionManifest) -> Result<(), String> {
 fn parse_version(value: &str) -> Result<Version, String> {
     let normalized = value.strip_prefix('v').or_else(|| value.strip_prefix('V')).unwrap_or(value);
     Version::parse(normalized).map_err(|_| format!("versão inválida no manifesto: {value}"))
+}
+
+async fn verify_existing_file(path: &Path, expected_sha256: &str) -> Option<u64> {
+    let meta = tokio::fs::metadata(path).await.ok()?;
+    let size = meta.len();
+    if !(MIN_INSTALLER_BYTES..=MAX_INSTALLER_BYTES).contains(&size) {
+        return None;
+    }
+    let bytes = tokio::fs::read(path).await.ok()?;
+    let actual = hex(&Sha256::digest(&bytes));
+    actual.eq_ignore_ascii_case(expected_sha256).then_some(size)
 }
 
 async fn stream_and_verify(

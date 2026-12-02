@@ -2,7 +2,7 @@ import './styles/theme.css';
 import './styles/controls.css';
 import { loadI18n, t } from './i18n';
 import { invoke } from './tauri';
-import { refreshAuth, renderAuth, setupConsoleToggle, setupLanguageSwitch, addLog, refreshLogs, el } from './shell';
+import { refreshAuth, renderAuth, setupConsoleToggle, setupLanguageSwitch, addLog, addLogAction, refreshLogs, el } from './shell';
 import { renderDashboard } from './views/dashboard';
 import { renderDebloat } from './views/debloat';
 import { renderCleaner } from './views/cleaner';
@@ -33,6 +33,9 @@ const views: Record<string, ViewRenderer> = {
 
 let currentView = 'dashboard';
 let pendingUpdate: { available: boolean; version: string | null; installer_url: string | null; sha256: string | null; changelog: string | null } | null = null;
+let downloadedVersion: string | null = null;
+let downloadingUpdate = false;
+let consoleUpdateBtn: HTMLButtonElement | null = null;
 
 async function navigate(view: string): Promise<void> {
   currentView = view;
@@ -44,26 +47,61 @@ async function navigate(view: string): Promise<void> {
   renderUpdateBanner();
 }
 
+function setUpdateButtonsState(disabled: boolean, label: string, success = false): void {
+  const popupBtn = el<HTMLButtonElement>('#btn-apply-update');
+  for (const btn of [popupBtn, consoleUpdateBtn]) {
+    if (!btn) continue;
+    btn.disabled = disabled;
+    btn.textContent = label;
+    btn.classList.toggle('btn-success', success);
+  }
+}
+
 export async function applyPendingUpdate(): Promise<void> {
   if (!pendingUpdate?.version || !pendingUpdate.installer_url || !pendingUpdate.sha256) return;
-  const btn = el<HTMLButtonElement>('#btn-apply-update');
-  if (btn) { btn.disabled = true; btn.textContent = t('Update_Downloading', 'Baixando atualização...'); }
+  setUpdateButtonsState(true, t('Update_Installing', 'Iniciando instalador...'));
   try {
     const outcome = await invoke<{ bytes_downloaded: number; installer_path: string; launched: boolean }>('apply_update', { version: pendingUpdate.version, installerUrl: pendingUpdate.installer_url, sha256: pendingUpdate.sha256 });
     if (!outcome.launched) throw new Error(t('Update_Launch_Failed', 'O instalador foi baixado, mas o Windows não confirmou a inicialização.'));
     const mb = (outcome.bytes_downloaded / 1_048_576).toFixed(1);
     addLog(`✅ ${t('Update_Installer_Started', 'Instalador verificado e iniciado')} (v${pendingUpdate.version}, ${mb} MB)`);
-    if (btn) {
-      btn.textContent = t('Update_Installer_Started', 'Instalador iniciado');
-      btn.classList.add('btn-success');
-    }
+    setUpdateButtonsState(true, t('Update_Installer_Started', 'Instalador iniciado'), true);
     const popup = el<HTMLDivElement>('#update-popup');
     if (popup) setTimeout(() => popup.remove(), 4000);
     addLog(t('Update_Restarting', 'O app será fechado para permitir a instalação.'));
     setTimeout(() => invoke('quit_app').catch(() => undefined), 2500);
   } catch (err) {
     addLog('❌ ' + String(err));
-    if (btn) { btn.disabled = false; btn.textContent = t('Update_Install', 'Atualizar agora'); }
+    const fallback = downloadedVersion === pendingUpdate.version
+      ? t('Update_Install_Ready', `Instalar v${pendingUpdate.version} agora`)
+      : t('Update_Install', 'Atualizar agora');
+    setUpdateButtonsState(false, fallback);
+  }
+}
+
+async function autoDownloadPendingUpdate(): Promise<void> {
+  if (!pendingUpdate?.version || !pendingUpdate.installer_url || !pendingUpdate.sha256) return;
+  if (downloadingUpdate || downloadedVersion === pendingUpdate.version) return;
+  const targetVersion = pendingUpdate.version;
+  downloadingUpdate = true;
+  setUpdateButtonsState(true, t('Update_Downloading', `Baixando v${targetVersion}...`));
+  addLog(`⬇️ [Updater] ${t('Update_Auto_Downloading', 'Baixando atualização automaticamente do GitHub')}: v${targetVersion}`);
+  try {
+    const outcome = await invoke<{ bytes_downloaded: number; installer_path: string; launched: boolean }>('download_update', {
+      version: targetVersion,
+      installerUrl: pendingUpdate.installer_url,
+      sha256: pendingUpdate.sha256,
+    });
+    downloadedVersion = targetVersion;
+    const mb = (outcome.bytes_downloaded / 1_048_576).toFixed(1);
+    const readyLabel = t('Update_Install_Ready', `Instalar v${targetVersion} agora`);
+    setUpdateButtonsState(false, readyLabel);
+    addLog(`✅ [Updater] ${t('Update_Downloaded_Ready', `v${targetVersion} baixada e verificada (${mb} MB). Clique no botão do console ou do aviso para instalar.`)}`);
+  } catch (err) {
+    addLog(`⚠️ [Updater] ${t('Update_Auto_Download_Failed', 'Falha no download automático')}: ${String(err)}`);
+    setUpdateButtonsState(false, t('Update_Install', 'Baixar e instalar'));
+  } finally {
+    downloadingUpdate = false;
   }
 }
 
@@ -74,6 +112,12 @@ function renderUpdateBanner(): void {
   if (!pendingUpdate?.available || !pendingUpdate.version) return;
   if (sessionStorage.getItem('update-dismissed') === pendingUpdate.version) return;
   const canInstall = Boolean(pendingUpdate.installer_url && pendingUpdate.sha256);
+  const isReady = downloadedVersion === pendingUpdate.version;
+  const actionLabel = downloadingUpdate
+    ? t('Update_Downloading', `Baixando v${pendingUpdate.version}...`)
+    : isReady
+      ? t('Update_Install_Ready', `Instalar v${pendingUpdate.version} agora`)
+      : t('Update_Install', 'Atualizar agora');
   const popup = document.createElement('div');
   popup.id = 'update-popup';
   popup.className = 'update-popup';
@@ -86,7 +130,7 @@ function renderUpdateBanner(): void {
     <div class="update-popup-actions">
       <button class="btn btn-secondary btn-sm" id="btn-update-later" type="button">${t('Update_Later', 'Depois')}</button>
       ${canInstall
-        ? `<button class="btn btn-primary btn-sm" id="btn-apply-update" type="button">${t('Update_Install', 'Atualizar agora')}</button>`
+        ? `<button class="btn btn-primary btn-sm" id="btn-apply-update" type="button" ${downloadingUpdate ? 'disabled' : ''}>${actionLabel}</button>`
         : `<button class="btn btn-primary btn-sm" id="btn-update-open-release" type="button">${t('Update_Open_Release', 'Abrir página da release')}</button>`}
     </div>`;
   document.body.appendChild(popup);
@@ -111,14 +155,28 @@ async function checkUpdates(silent: boolean): Promise<void> {
     const result = await invoke<{ available: boolean; version: string | null; installer_url: string | null; sha256: string | null; changelog: string | null }>('check_updates');
     if (result.available && result.version) {
       pendingUpdate = result;
-      addLog(`🚀 ${t('Update_Available', 'Nova versão disponível')}: v${result.version}`);
-      const releaseLink = 'https://github.com/victorcatto/Capivara-Booster/releases/latest';
-      addLog(`🔗 ${t('Update_Link', 'Baixar ou ver detalhes da versão')}: ${releaseLink}`);
-      if (result.installer_url && result.installer_url !== releaseLink) addLog(`📦 ${t('Update_Installer_Link', 'Instalador direto')}: ${result.installer_url}`);
-      if (result.sha256) addLog(`🔐 SHA-256: ${result.sha256}`);
+      const canInstall = Boolean(result.installer_url && result.sha256);
+      const initialLabel = downloadedVersion === result.version
+        ? t('Update_Install_Ready', `Instalar v${result.version} agora`)
+        : t('Update_Install_Action', `Baixar e instalar v${result.version}`);
+      consoleUpdateBtn = addLogAction(
+        `🚀 ${t('Update_Available', 'Nova versão disponível')}: v${result.version}`,
+        canInstall ? initialLabel : t('Update_Open_Release', 'Abrir página da release'),
+        () => {
+          if (canInstall) return applyPendingUpdate();
+          window.open('https://github.com/victorcatto/Capivara-Booster/releases/latest', '_blank', 'noopener,noreferrer');
+        }
+      );
       renderUpdateBanner();
+      if (canInstall) {
+        void autoDownloadPendingUpdate();
+      } else {
+        addLog(`🔗 ${t('Update_Link', 'Baixar ou ver detalhes da versão')}: https://github.com/victorcatto/Capivara-Booster/releases/latest`);
+      }
     } else if (!silent) {
       pendingUpdate = null;
+      downloadedVersion = null;
+      consoleUpdateBtn = null;
       renderUpdateBanner();
       addLog('✅ ' + t('Up_To_Date', 'Aplicativo atualizado'));
     }
@@ -183,7 +241,6 @@ async function boot(): Promise<void> {
 
   await navigate('dashboard');
   refreshLogs();
-  checkUpdates(true);
 }
 
 boot();

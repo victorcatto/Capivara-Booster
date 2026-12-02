@@ -753,14 +753,28 @@ pub async fn check_updates(state: State<'_, AppState>) -> Result<UpdateCheckPayl
  }
 }
 
+async fn validate_pending_manifest(updater: &UpdateService, version: &str, installer_url: &str, sha256: &str) -> Result<crate::services::update::VersionManifest, String> {
+ let manifest = updater.check_for_updates(env!("CARGO_PKG_VERSION")).await?
+  .ok_or_else(|| "não há uma atualização válida disponível. Verifique novamente.".to_string())?;
+ if manifest.version != version || manifest.installer_url != installer_url || !manifest.sha256.eq_ignore_ascii_case(sha256) {
+  return Err("os dados da atualização mudaram. Verifique novamente antes de continuar.".into());
+ }
+ Ok(manifest)
+}
+
+#[tauri::command(rename_all = "camelCase")]
+pub async fn download_update(state: State<'_, AppState>, version: String, installer_url: String, sha256: String) -> Result<crate::services::update::DownloadOutcome, String> {
+ let updater = UpdateService::new();
+ let manifest = validate_pending_manifest(&updater, &version, &installer_url, &sha256).await?;
+ let outcome = updater.download_only(&manifest).await?;
+ log(&state, &format!("[Updater OK] Atualização v{} baixada e verificada ({:.1} MB)", version, outcome.bytes_downloaded as f64 / 1_048_576.0));
+ Ok(outcome)
+}
+
 #[tauri::command(rename_all = "camelCase")]
 pub async fn apply_update(state: State<'_, AppState>, version: String, installer_url: String, sha256: String) -> Result<crate::services::update::DownloadOutcome, String> {
  let updater = UpdateService::new();
- let manifest = updater.check_for_updates(env!("CARGO_PKG_VERSION")).await?
-  .ok_or_else(|| "não há uma atualização válida disponível. Verifique novamente.".to_string())?;
- if manifest.version != version || manifest.installer_url != installer_url || !manifest.sha256.eq_ignore_ascii_case(&sha256) {
-  return Err("os dados da atualização mudaram. Verifique novamente antes de instalar.".into());
- }
+ let manifest = validate_pending_manifest(&updater, &version, &installer_url, &sha256).await?;
  let outcome = updater.download_and_apply(&manifest).await?;
  log(&state, &format!("[Updater OK] Download concluído ({:.1} MB) e instalador v{} iniciado", outcome.bytes_downloaded as f64 / 1_048_576.0, version));
  Ok(outcome)

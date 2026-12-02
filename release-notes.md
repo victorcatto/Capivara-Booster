@@ -1,15 +1,11 @@
-# Capivara Booster v3.0.6
+# Capivara Booster v3.0.7
 
 ## PT-BR
-- Adiciona níveis Seguro e Avançado aos pacotes do Debloat, com seleção recomendada dos itens seguros.
-- Bloqueia a remoção de pacotes Xbox quando o detector do aplicativo encontra jogos competitivos instalados.
-- Adiciona snapshot por lote e ação de rollback para tentar restaurar os pacotes selecionados; falhas parciais preservam o snapshot e informam quais pacotes não foram restaurados.
-- Corrige a restauração de pacotes UWP para validar a disponibilidade do manifesto e o resultado do processo.
-- Corrige o ajuste de inicialização para informar falhas reais e tolerar valores que já não existam.
+- Faz o atualizador baixar automaticamente o instalador verificado por SHA-256 do GitHub assim que uma nova versão é detectada.
+- Adiciona botão clicável diretamente no console de atividade para instalar a atualização baixada e reiniciar o aplicativo.
+- Corrige o posicionamento visual do aviso flutuante de atualização e remove a verificação duplicada na inicialização.
 
 ## EN-US
-- Adds Safe and Advanced levels to Debloat packages, with recommended selection of safe items.
-- Blocks Xbox package removal when the app detects installed competitive games.
-- Adds per-batch snapshots and a rollback action to attempt restoring selected packages; partial failures preserve the snapshot and report packages that were not restored.
-- Fixes UWP package restoration by validating manifest availability and process results.
-- Fixes the boot configuration tweak to report real failures and tolerate values that are already absent.
+- Automatically downloads the SHA-256 verified installer from GitHub as soon as a new version is detected.
+- Adds a clickable button directly in the activity console to install the downloaded update and restart the app.
+- Fixes the floating update popup styling and removes the duplicate update check on startup.

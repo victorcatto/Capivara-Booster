@@ -153,6 +153,14 @@ const I18N = {
 
 let lang = "pt-BR";
 let lastReleases = [];
+let activeRegion = "br";
+const telemetryCache = {};
+
+const REGION_CONFIG = {
+  br: { lol: "br1", val: "br", label: "BR / SA", probe: "https://lol.secure.dyn.riotcdn.net/channels/public/x/status/br1.json" },
+  na: { lol: "na1", val: "na", label: "NA", probe: "https://lol.secure.dyn.riotcdn.net/channels/public/x/status/na1.json" },
+  eu: { lol: "euw1", val: "eu", label: "EU", probe: "https://lol.secure.dyn.riotcdn.net/channels/public/x/status/euw1.json" }
+};
 
 function applyLang(next) {
   lang = next === "en-US" ? "en-US" : "pt-BR";
@@ -281,9 +289,9 @@ function observeReveals() {
   els.forEach((el) => observer.observe(el));
 }
 
-/* Patch notes: API do GitHub com fallback local, 1 idioma por vez */
+/* Patch notes: API do GitHub + version.json + fallback local, 1 idioma por vez */
 function pickLangBlock(body) {
-  const lines = body.split("\n");
+  const lines = String(body || "").replace(/\r/g, "").split("\n");
   const isEN = lang === "en-US";
   const out = [];
   let block = null;
@@ -293,6 +301,7 @@ function pickLangBlock(body) {
       block = header[1].toUpperCase().startsWith("EN") ? "EN" : "PT";
       continue;
     }
+    if (/^#\s+Capivara Booster\b/i.test(line.trim())) continue;
     if (block === null) { out.push(line); continue; }
     if ((isEN && block === "EN") || (!isEN && block === "PT")) out.push(line);
   }
@@ -321,16 +330,34 @@ function mdToHtml(text) {
   return html;
 }
 
-function noteCard(rel) {
-  const date = new Date(rel.published_at || rel.date || Date.now()).toLocaleDateString(lang === "pt-BR" ? "pt-BR" : "en-US");
+function formatReleaseDate(raw) {
+  const d = new Date(raw || Date.now());
+  return Number.isNaN(d.getTime()) ? String(raw || "") : d.toLocaleDateString(lang === "pt-BR" ? "pt-BR" : "en-US");
+}
+
+function noteCard(rel, isLatest) {
+  const date = formatReleaseDate(rel.published_at || rel.date);
   const body = pickLangBlock(rel.body || (rel.notes || []).join("\n"));
   const asset = rel.assets && rel.assets.find((a) => a.name === INSTALLER);
-  const url = asset ? asset.browser_download_url : rel.html_url || rel.url;
-  return "<article class='note'><div class='note-head'><span class='note-version'>" + rel.tag_name +
-    "</span><span class='note-date'>" + date + "</span>" +
-    "<a class='note-download' href='" + url + "' rel='noopener'>" +
-    (lang === "pt-BR" ? "Pegar instalador" : "Get installer") + "</a></div>" +
-    "<div class='note-body'>" + mdToHtml(body.slice(0, 2200)) + "</div></article>";
+  const dlUrl = asset ? asset.browser_download_url : LATEST_URL;
+  const ghUrl = rel.html_url || rel.url || ("https://github.com/" + REPO + "/releases/tag/" + (rel.tag_name || ""));
+  const badge = isLatest
+    ? (lang === "pt-BR" ? "Última versão" : "Latest release")
+    : (lang === "pt-BR" ? "Versão anterior" : "Previous release");
+  return "<article class='note'>" +
+    "<div class='note-head'>" +
+      "<div class='note-title-group'>" +
+        "<span class='note-version mono'>" + escapeHtml(rel.tag_name || "") + "</span>" +
+        "<span class='note-badge mono'>" + badge + "</span>" +
+        "<span class='note-date mono'>" + escapeHtml(date) + "</span>" +
+      "</div>" +
+      "<div class='note-actions'>" +
+        "<a class='note-link' href='" + escapeHtml(ghUrl) + "' target='_blank' rel='noopener noreferrer'>GitHub</a>" +
+        "<a class='note-download' href='" + escapeHtml(dlUrl) + "' rel='noopener'>" + (lang === "pt-BR" ? "Baixar instalador" : "Download installer") + "</a>" +
+      "</div>" +
+    "</div>" +
+    "<div class='note-body'>" + mdToHtml(body.slice(0, 2600)) + "</div>" +
+  "</article>";
 }
 
 function renderNotes(releases) {
@@ -344,51 +371,81 @@ function renderNotes(releases) {
   const tabPrev = document.getElementById("tab-prev");
   const showFirst = !tabPrev || !tabPrev.classList.contains("active");
   const rel = showFirst ? releases[0] : (releases[1] || releases[0]);
-  if (tabCurrent) tabCurrent.textContent = releases[0].tag_name || "v3.0.0";
-  if (tabPrev) tabPrev.textContent = (releases[1] && releases[1].tag_name) || "v2.5.0";
-  host.innerHTML = noteCard(rel);
+  if (tabCurrent) tabCurrent.textContent = releases[0].tag_name || "v3.0.7";
+  if (tabPrev) tabPrev.textContent = (releases[1] && releases[1].tag_name) || "v3.0.6";
+  host.innerHTML = noteCard(rel, showFirst);
 }
 
-async function loadReleases() {
-  try {
-    const res = await fetch("https://api.github.com/repos/" + REPO + "/releases?per_page=2", { cache: "no-store" });
-    if (res.ok) lastReleases = await res.json();
-  } catch (e) {}
-  if (!lastReleases || lastReleases.length === 0) {
-    try {
-      const local = await fetch("releases-data.json", { cache: "no-store" });
-      if (local.ok) {
-        const data = await local.json();
-        lastReleases = data.map((d) => ({
-          tag_name: d.tag, html_url: d.url, published_at: d.date,
-          body: (d.notes || []).join("\n"),
-          assets: d.installer ? [{ name: INSTALLER, browser_download_url: d.installer }] : []
-        }));
-      }
-    } catch (e) {}
-  }
+function applyReleaseVersionUi(tag, dateRaw, installerUrl, sha256) {
+  const ver = tag && tag.startsWith("v") ? tag : "v" + (tag || "3.0.7");
+  const formattedDate = formatReleaseDate(dateRaw);
   const heroVersion = document.getElementById("hero-version");
   const heroDate = document.getElementById("hero-date");
   const dlVersion = document.getElementById("dl-version");
+  const dlHash = document.getElementById("dl-hash");
+  const mockVer = document.getElementById("mock-version");
+  const sub = document.getElementById("cta-hero-sub");
+  if (heroVersion) heroVersion.textContent = ver;
+  if (heroDate && formattedDate) heroDate.textContent = formattedDate;
+  if (dlVersion) dlVersion.textContent = ver + (formattedDate ? " - " + formattedDate : "");
+  if (dlHash && sha256) dlHash.textContent = "sha256: " + sha256;
+  if (mockVer) mockVer.textContent = ver;
+  if (sub) sub.textContent = ver + " - 64 bits";
+  const url = installerUrl || LATEST_URL;
+  ["cta-nav", "cta-hero", "cta-bottom"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.href = url;
+  });
+}
+
+async function loadReleases() {
+  // 1) Carrega fallback local imediato (sem rate-limit)
+  try {
+    const local = await fetch("releases-data.json", { cache: "no-store" });
+    if (local.ok) {
+      const data = await local.json();
+      lastReleases = data.map((d) => ({
+        tag_name: d.tag, html_url: d.url, published_at: d.date,
+        body: (d.notes || []).join("\n"),
+        assets: d.installer ? [{ name: INSTALLER, browser_download_url: d.installer }] : []
+      }));
+    }
+  } catch (e) {}
+
+  // 2) Consulta version.json no raw.githubusercontent (sem rate-limit da API GitHub)
+  let manifestSha = null;
+  try {
+    const vRes = await fetch("https://raw.githubusercontent.com/" + REPO + "/main/version.json", { cache: "no-store" });
+    if (vRes.ok) {
+      const manifest = await vRes.json();
+      manifestSha = manifest.sha256 || null;
+      const mTag = "v" + String(manifest.version || "").replace(/^v/i, "");
+      if (manifest.version && (!lastReleases[0] || lastReleases[0].tag_name !== mTag)) {
+        lastReleases.unshift({
+          tag_name: mTag,
+          html_url: "https://github.com/" + REPO + "/releases/tag/" + mTag,
+          published_at: manifest.releaseDate,
+          body: manifest.changelog || "",
+          assets: manifest.installerUrl ? [{ name: INSTALLER, browser_download_url: manifest.installerUrl }] : []
+        });
+      }
+      applyReleaseVersionUi(mTag, manifest.releaseDate, manifest.installerUrl, manifestSha);
+    }
+  } catch (e) {}
+
+  // 3) Se houver API do GitHub disponível, enriquece com os dados oficiais
+  try {
+    const res = await fetch("https://api.github.com/repos/" + REPO + "/releases?per_page=2", { cache: "no-store" });
+    if (res.ok) {
+      const ghReleases = await res.json();
+      if (Array.isArray(ghReleases) && ghReleases.length > 0) lastReleases = ghReleases;
+    }
+  } catch (e) {}
+
   if (lastReleases.length > 0) {
     const latest = lastReleases[0];
-    heroVersion.textContent = latest.tag_name || "v3.0.0";
-    heroDate.textContent = new Date(latest.published_at).toLocaleDateString(lang === "pt-BR" ? "pt-BR" : "en-US");
-    if (dlVersion) dlVersion.textContent = (latest.tag_name || "v3.0.0") + " - " + new Date(latest.published_at).toLocaleDateString(lang === "pt-BR" ? "pt-BR" : "en-US");
     const asset = latest.assets && latest.assets.find((a) => a.name === INSTALLER);
-    const url = asset ? asset.browser_download_url : LATEST_URL;
-    ["cta-nav", "cta-hero", "cta-bottom"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.href = url;
-    });
-    const sub = document.getElementById("cta-hero-sub");
-    if (sub) sub.textContent = (latest.tag_name || "v3.0.0") + " - 64 bits";
-  } else {
-    heroVersion.textContent = "v3.0.0";
-    ["cta-nav", "cta-hero", "cta-bottom"].forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.href = LATEST_URL;
-    });
+    applyReleaseVersionUi(latest.tag_name, latest.published_at, asset ? asset.browser_download_url : LATEST_URL, manifestSha);
   }
   renderNotes(lastReleases);
 }
@@ -424,15 +481,6 @@ observeReveals();
 loadReleases();
 
 /* Telemetria em Tempo Real & Hot News */
-const REGION_CONFIG = {
-  br: { lol: "br1", val: "br", label: "BR / SA", probe: "https://lol.secure.dyn.riotcdn.net/channels/public/x/status/br1.json" },
-  na: { lol: "na1", val: "na", label: "NA", probe: "https://lol.secure.dyn.riotcdn.net/channels/public/x/status/na1.json" },
-  eu: { lol: "euw1", val: "eu", label: "EU", probe: "https://lol.secure.dyn.riotcdn.net/channels/public/x/status/euw1.json" }
-};
-
-let activeRegion = "br";
-const telemetryCache = {};
-
 function animateMetric(el, text) {
   if (!el) return;
   el.textContent = text;
@@ -463,19 +511,20 @@ async function fetchSteamJson(steamUrl) {
     return await fetchJson(steamUrl);
   } catch (_) {
     const proxied = "https://api.allorigins.win/raw?url=" + encodeURIComponent(steamUrl);
-    return fetchJson(proxied);
+    const res = await fetchWithTimeout(proxied, {}, 3500);
+    if (!res.ok) throw new Error("Proxy HTTP " + res.status);
+    return res.json();
   }
 }
 
 async function probeHttpsRtt(url) {
-  const samples = [];
-  for (let i = 0; i < 2; i++) {
+  const attempts = [0, 1].map(async (i) => {
     const t0 = performance.now();
-    try {
-      await fetchWithTimeout(url + (url.includes("?") ? "&" : "?") + "_t=" + Date.now() + i, { mode: "no-cors" }, 4500);
-      samples.push(Math.round(performance.now() - t0));
-    } catch (_) {}
-  }
+    await fetchWithTimeout(url + (url.includes("?") ? "&" : "?") + "_t=" + Date.now() + i, { mode: "no-cors" }, 3000);
+    return Math.round(performance.now() - t0);
+  });
+  const settled = await Promise.allSettled(attempts);
+  const samples = settled.filter((r) => r.status === "fulfilled").map((r) => r.value);
   if (samples.length === 0) return null;
   samples.sort((a, b) => a - b);
   return samples[0];
@@ -643,18 +692,20 @@ async function loadTelemetry() {
   if (btn) btn.disabled = true;
   if (tsEl) tsEl.textContent = I18N[lang].tel_loading;
 
-  await Promise.allSettled([
-    fetchSteamTelemetry("cs2", 730, "https://store.steampowered.com/news/app/730", "Ver últimas notas do CS2 na Steam", "See latest CS2 news on Steam"),
-    fetchLolTelemetry(activeRegion),
-    fetchValorantTelemetry(activeRegion),
-    fetchSteamTelemetry("poe2", 2694490, "https://pathofexile2.com/news", "Ver últimas notícias do Path of Exile 2", "See latest Path of Exile 2 news")
-  ]);
-
-  if (tsEl) {
-    const now = new Date().toLocaleTimeString(lang === "pt-BR" ? "pt-BR" : "en-US");
-    tsEl.textContent = (lang === "pt-BR" ? "Atualizado às " : "Updated at ") + now + " (" + REGION_CONFIG[activeRegion].label + ")";
+  try {
+    await Promise.allSettled([
+      fetchSteamTelemetry("cs2", 730, "https://store.steampowered.com/news/app/730", "Ver últimas notas do CS2 na Steam", "See latest CS2 news on Steam"),
+      fetchLolTelemetry(activeRegion),
+      fetchValorantTelemetry(activeRegion),
+      fetchSteamTelemetry("poe2", 2694490, "https://pathofexile2.com/news", "Ver últimas notícias do Path of Exile 2", "See latest Path of Exile 2 news")
+    ]);
+    if (tsEl) {
+      const now = new Date().toLocaleTimeString(lang === "pt-BR" ? "pt-BR" : "en-US");
+      tsEl.textContent = (lang === "pt-BR" ? "Atualizado às " : "Updated at ") + now + " (" + REGION_CONFIG[activeRegion].label + ")";
+    }
+  } finally {
+    if (btn) btn.disabled = false;
   }
-  if (btn) btn.disabled = false;
 }
 
 document.querySelectorAll(".region-btn").forEach((b) => {
